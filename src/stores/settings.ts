@@ -102,9 +102,9 @@ export const useSettingsStore = defineStore(
   () => {
     /** 外观 */
     const appearance = reactive<AppearanceSettings>({
-      layoutMode: "default",
+      layoutMode: "floating",
       routeTransition: "fade",
-      ambientFx: 0.8,
+      ambientFx: 1,
       sidebarCollapsed: false,
       sidebarPlaylistCover: false,
       sidebarNavGroups: DEFAULT_SIDEBAR_NAV_GROUPS.map((group) => ({
@@ -131,7 +131,7 @@ export const useSettingsStore = defineStore(
       outputDevice: null,
       pauseOnDeviceSwitch: false,
       rememberDeviceVolume: false,
-      songLevel: "hq",
+      songLevel: "hi-res",
       allowTrialPlay: false,
       timeFormat: "current-total",
       showProgressTooltip: true,
@@ -139,7 +139,7 @@ export const useSettingsStore = defineStore(
       snapToLyric: false,
       showLyricInBar: true,
       preloadNextTrack: false,
-      transitionMode: "none",
+      transitionMode: "crossfade",
       transitionPreference: "standard",
       automixCrossfadeFallback: true,
       searchPlayBehavior: "current",

@@ -1325,7 +1325,7 @@ export const playNow = async (item: Track, context?: PlaybackContext): Promise<v
   }
   // 退出 FM
   status.fmMode = false;
-  status.playIndex = insertToQueue(item, undefined, context);
+  status.playIndex = insertToQueue(item, 0, context);
   await loadTrack(item, context);
 };
 

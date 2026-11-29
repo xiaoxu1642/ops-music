@@ -1,14 +1,7 @@
 import type { Component } from "vue";
 import IconLucideHome from "~icons/lucide/home";
-import IconLucideMusic from "~icons/lucide/music";
-import IconLucideUser from "~icons/lucide/user";
-import IconLucideDisc3 from "~icons/lucide/disc-3";
-import IconLucideFolder from "~icons/lucide/folder";
 import IconLucideChartPie from "~icons/lucide/chart-pie";
-import IconMaterialSymbolsFavoriteOutline from "~icons/material-symbols/favorite-outline-rounded";
-import IconLucideStar from "~icons/lucide/star";
 import IconLucideHistory from "~icons/lucide/history";
-import IconLucideDownload from "~icons/lucide/download";
 
 /** 侧边栏固定导航项元数据 */
 export interface SidebarNavEntry {
@@ -23,19 +16,7 @@ export interface SidebarNavEntry {
 
 const SIDEBAR_NAV_ENTRIES: SidebarNavEntry[] = [
   { key: "/", labelKey: "nav.home", icon: IconLucideHome, hideable: false },
-  { key: "/library", labelKey: "nav.library", icon: IconLucideMusic, hideable: true },
-  { key: "/artists/local", labelKey: "artist.label", icon: IconLucideUser, hideable: true },
-  { key: "/albums/local", labelKey: "album.label", icon: IconLucideDisc3, hideable: true },
-  { key: "/folders", labelKey: "folder.label", icon: IconLucideFolder, hideable: true },
   { key: "/stats", labelKey: "stats.label", icon: IconLucideChartPie, hideable: true },
-  {
-    key: "/liked",
-    labelKey: "nav.liked",
-    icon: IconMaterialSymbolsFavoriteOutline,
-    hideable: true,
-  },
-  { key: "/favorites", labelKey: "nav.favorites", icon: IconLucideStar, hideable: true },
-  { key: "/download", labelKey: "nav.download", icon: IconLucideDownload, hideable: true },
   { key: "/history", labelKey: "nav.history", icon: IconLucideHistory, hideable: true },
 ];
 

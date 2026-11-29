@@ -261,11 +261,6 @@ const showComments = (): void => {
       >
         <!-- 背景 -->
         <PlayerBackground />
-        <!-- 底部频谱铺底 -->
-        <SpectrumCanvas
-          class="spectrum-veil-full absolute bottom-0 inset-x-0 h-[130px] pointer-events-none"
-          :active="isPlayerExpanded"
-        />
         <!-- 全屏封面 -->
         <div v-if="fullscreenCover" class="absolute inset-y-0 left-0 w-[60%]">
           <PlayerCover fullscreen />
@@ -333,7 +328,6 @@ const showComments = (): void => {
                     @pointermove="onCoverMove"
                     @pointerleave="onCoverLeave"
                   >
-                    <div class="fp-halo" />
                     <div class="fp-tilt relative z-1" :style="tiltStyle">
                       <PlayerCover />
                       <div class="fp-glare rounded-[32px]" :style="glareStyle" />
@@ -579,38 +573,19 @@ const showComments = (): void => {
   opacity: calc(0.375 * var(--s-fx));
 }
 
-/* 墨极光：进度条发光填充，色相跟随 --s-hue */
+/* 墨极光：进度条渐变填充，色相跟随 --s-hue */
 :deep(.s-slider-fill) {
   background: linear-gradient(
     90deg,
     hsl(var(--s-hue) 85% 58%),
     hsl(calc(var(--s-hue) + 55) 82% 64%)
   );
-  box-shadow: 0 0 10px hsla(var(--s-hue), 90%, 60%, 0.55);
 }
 
-/* 封面 3D 倾斜区：透视与呼吸光晕，色相/强度跟随 --s-hue / --s-fx */
+/* 封面 3D 倾斜区：透视与光斑 */
 .fp-cover-zone {
   position: relative;
   perspective: 900px;
-}
-
-.fp-halo {
-  position: absolute;
-  inset: -46px;
-  border-radius: 50%;
-  z-index: 0;
-  background: radial-gradient(circle, hsla(var(--s-hue), 90%, 60%, 0.4), transparent 66%);
-  filter: blur(26px);
-  animation: fp-halo-breathe 4.2s ease-in-out infinite;
-  opacity: calc(0.75 * var(--s-fx));
-}
-
-@keyframes fp-halo-breathe {
-  50% {
-    transform: scale(1.15);
-    opacity: 0.7;
-  }
 }
 
 .fp-glare {
@@ -622,13 +597,6 @@ const showComments = (): void => {
     rgba(255, 255, 255, 0.16),
     transparent 55%
   );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fp-halo {
-    animation: none;
-    opacity: calc(0.75 * var(--s-fx));
-  }
 }
 
 .lyric-area {

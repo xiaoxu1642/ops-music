@@ -23,34 +23,14 @@ const router = createRouter({
           component: () => import("@/pages/Home.vue"),
         },
         {
-          path: "library",
-          name: "library",
-          component: () => import("@/pages/Library.vue"),
-        },
-        {
-          path: "liked",
-          name: "liked",
-          component: () => import("@/pages/Liked.vue"),
-        },
-        {
           path: "history",
           name: "history",
           component: () => import("@/pages/History.vue"),
         },
         {
-          path: "download",
-          name: "download",
-          component: () => import("@/pages/Download.vue"),
-        },
-        {
           path: "daily",
           name: "daily",
           component: () => import("@/pages/Daily.vue"),
-        },
-        {
-          path: "favorites",
-          name: "favorites",
-          component: () => import("@/pages/Favorites.vue"),
         },
         {
           path: "collection/:source/:type/:id",
@@ -61,21 +41,6 @@ const router = createRouter({
           path: "artist/:source/:id",
           name: "artist",
           component: () => import("@/pages/Artist.vue"),
-        },
-        {
-          path: "artists/local",
-          name: "artist-list",
-          component: () => import("@/pages/LocalList.vue"),
-        },
-        {
-          path: "albums/local",
-          name: "album-list",
-          component: () => import("@/pages/LocalList.vue"),
-        },
-        {
-          path: "folders",
-          name: "folders",
-          component: () => import("@/pages/Folders.vue"),
         },
         {
           path: "stats",

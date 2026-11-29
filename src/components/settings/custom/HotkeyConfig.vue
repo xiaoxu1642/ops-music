@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { HotkeyActionId } from "@shared/types/hotkey";
-import { HOTKEY_ACTIONS } from "@shared/defaults/hotkeys";
+import {
+  FORCE_OFF_INAPP_ACTIONS,
+  HOTKEY_ACTIONS,
+  RETIRED_HOTKEY_ACTIONS,
+} from "@shared/defaults/hotkeys";
 import { useHotkeyStore } from "@/stores/hotkey";
 import { useHotkeyRecorder } from "@/core/hotkey/recorder";
 import { formatAccelerator } from "@shared/utils/accelerator";
@@ -13,16 +17,20 @@ defineOptions({ inheritAttrs: false });
 const { t } = useI18n();
 const hotkey = useHotkeyStore();
 
-/** 按 id 前缀分组 */
+/** 按 id 前缀分组（跳过本版本退役的动作） */
 const groupedActions = computed(() => {
   const groups = new Map<string, typeof HOTKEY_ACTIONS>();
   for (const action of HOTKEY_ACTIONS) {
+    if (RETIRED_HOTKEY_ACTIONS.has(action.id)) continue;
     const category = action.id.split(".")[0];
     if (!groups.has(category)) groups.set(category, []);
     groups.get(category)!.push(action);
   }
   return Array.from(groups, ([category, actions]) => ({ category, actions }));
 });
+
+/** 本版本强制停用的应用内快捷键 */
+const isForceOff = (id: HotkeyActionId): boolean => FORCE_OFF_INAPP_ACTIONS.has(id);
 
 /** 快捷键作用域 */
 type Scope = "inApp" | "global";
@@ -250,8 +258,13 @@ const errorTitleOf = (id: HotkeyActionId, scope: Scope): string => {
             <div class="w-48" :title="errorTitleOf(action.id, 'inApp')">
               <SInput
                 readonly
+                :disabled="isForceOff(action.id)"
                 :model-value="valueOf(action.id, 'inApp')"
-                :placeholder="placeholderOf(action.id, 'inApp')"
+                :placeholder="
+                  isForceOff(action.id)
+                    ? t('settings.hotkeys.forceOff')
+                    : placeholderOf(action.id, 'inApp')
+                "
                 :status="statusOf(action.id, 'inApp')"
                 @click="startRecord(action.id, 'inApp')"
                 @blur="stopRecord"

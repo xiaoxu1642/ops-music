@@ -10,7 +10,7 @@ export const defaultSystemConfig: SystemConfig = {
     fadeDuration: 200,
     outputDevice: null,
     volume: 1,
-    loudnessNormalization: false,
+    loudnessNormalization: true,
     automixPreRollMs: 1200,
     automixFullscreenPolicy: "auto",
     automixLowRemainingGuardMs: 0,
@@ -56,7 +56,7 @@ export const defaultSystemConfig: SystemConfig = {
   cache: {
     dir: null,
     songCache: {
-      enabled: false,
+      enabled: true,
       sizeLimitGb: 10,
     },
   },
@@ -65,7 +65,7 @@ export const defaultSystemConfig: SystemConfig = {
     quality: "lossless",
     usePlaybackForDownload: false,
     fileTemplate: "{artist} - {title}",
-    folderScheme: "none",
+    folderScheme: "artist-album",
   },
   system: {
     rememberWindowState: true,

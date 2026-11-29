@@ -153,10 +153,10 @@ body {
 }
 
 .route-fade-enter-active {
-  transition: opacity 0.15s ease;
+  transition: opacity 0.25s ease;
 }
 .route-fade-leave-active {
-  transition: opacity 0.1s ease;
+  transition: opacity 0.2s ease;
 }
 .route-fade-enter-from,
 .route-fade-leave-to {

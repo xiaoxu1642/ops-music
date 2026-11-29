@@ -1,23 +1,13 @@
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
-import { useBilibiliAccountStore } from "@/stores/bilibiliAccount";
-import { useMiguAccountStore } from "@/stores/miguAccount";
 import { dialog } from "@/composables/useDialog";
 import { toast } from "@/composables/useToast";
 import { withPicSize } from "@/utils/format/netease";
 import vipImg from "@/assets/images/vip.png";
-import IconLucideListMusic from "~icons/lucide/list-music";
-import IconLucideDisc3 from "~icons/lucide/disc-3";
 import IconLucideUserRound from "~icons/lucide/user-round";
-import IconLucideTv from "~icons/lucide/tv";
 
 const { t } = useI18n();
-const router = useRouter();
 const user = useUserStore();
-const bilibili = useBilibiliAccountStore();
-const bilibiliOpen = ref(false);
-const migu = useMiguAccountStore();
-const miguOpen = ref(false);
 
 const loginOpen = ref(false);
 const popoverOpen = ref(false);
@@ -25,9 +15,6 @@ const popoverOpen = ref(false);
 /** 启动时同步登录状态 */
 onMounted(() => {
   void user.fetchStatus();
-  // 只在有缓存身份时校验，未登录过 B 站的用户不为此多发一次请求
-  if (bilibili.isLoggedIn) void bilibili.fetchStatus();
-  if (migu.isLoggedIn) void migu.fetchStatus();
 });
 
 const isVip = computed(() => !!user.profile?.vipType && user.profile.vipType !== 0);
@@ -40,37 +27,8 @@ const svipLabel = computed(() => {
   return `SVIP·${SVIP_LEVEL_CN[lv - 1] ?? String(lv)}`;
 });
 
-/** 收藏计数 */
-const stats = computed(() => [
-  {
-    key: "playlist" as const,
-    label: t("collection.playlist"),
-    icon: markRaw(IconLucideListMusic),
-    value:
-      (user.subcount.createdPlaylistCount || 0) + (user.subcount.subPlaylistCount || 0) ||
-      user.playlists.length,
-  },
-  {
-    key: "album" as const,
-    label: t("collection.album"),
-    icon: markRaw(IconLucideDisc3),
-    value: user.albums.length,
-  },
-  {
-    key: "artist" as const,
-    label: t("artist.label"),
-    icon: markRaw(IconLucideUserRound),
-    value: user.subcount.artistCount ?? user.artists.length,
-  },
-]);
-
 const onTriggerClick = (): void => {
   if (!user.isLoggedIn) loginOpen.value = true;
-};
-
-const handleStatClick = (key: "playlist" | "album" | "artist"): void => {
-  popoverOpen.value = false;
-  router.push({ path: "/favorites", query: { tab: key } });
 };
 
 const handleLogout = async (): Promise<void> => {
@@ -159,27 +117,6 @@ const handleLogout = async (): Promise<void> => {
         {{ user.profile.signature }}
       </span>
       <SDivider class="w-full" />
-      <!-- 收藏计数 -->
-      <div class="w-full flex items-stretch justify-around gap-1">
-        <div
-          v-for="item in stats"
-          :key="item.key"
-          :title="item.label"
-          class="group flex flex-1 flex-col items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors duration-200 hover:bg-on-surface/8 active:bg-on-surface/12"
-          @click="handleStatClick(item.key)"
-        >
-          <component
-            :is="item.icon"
-            class="size-4 text-on-surface-variant/70 transition-colors duration-200 group-hover:text-primary"
-          />
-          <span
-            class="text-sm font-semibold text-on-surface tabular-nums leading-none transition-colors duration-200 group-hover:text-primary"
-          >
-            {{ item.value }}
-          </span>
-        </div>
-      </div>
-      <SDivider class="w-full" />
       <SButton variant="secondary" size="small" block @click="handleLogout">
         <template #icon><IconLucideLogOut /></template>
         {{ t("login.logout") }}
@@ -190,46 +127,6 @@ const handleLogout = async (): Promise<void> => {
   <SButton v-else class="app-no-drag" variant="tertiary" :size="40" circle @click="onTriggerClick">
     <template #icon><IconLucideUserRound /></template>
   </SButton>
-
-  <!-- B 站账号入口，与网易云账号相互独立 -->
-  <SButton
-    class="app-no-drag"
-    variant="tertiary"
-    :size="40"
-    circle
-    :title="bilibili.profile?.uname || t('login.bilibiliTitle')"
-    @click="bilibiliOpen = true"
-  >
-    <template #icon>
-      <img
-        v-if="bilibili.profile?.face"
-        :src="bilibili.profile.face"
-        alt="avatar"
-        class="rounded-full object-cover"
-        decoding="async"
-      />
-      <IconLucideTv v-else />
-    </template>
-  </SButton>
-
-  <!-- 咪咕账号入口，与其他平台账号相互独立 -->
-  <SButton
-    class="app-no-drag"
-    variant="tertiary"
-    :size="40"
-    circle
-    :title="migu.profile?.phoneMask || t('login.miguTitle')"
-    @click="miguOpen = true"
-  >
-    <template #icon>
-      <IconLucideSmartphone v-if="migu.isLoggedIn" />
-      <IconLucideMusic v-else />
-    </template>
-  </SButton>
-
-  <BilibiliAccountDialog v-model:open="bilibiliOpen" />
-
-  <MiguAccountDialog v-model:open="miguOpen" />
 
   <LoginDialog v-model:open="loginOpen" />
 </template>

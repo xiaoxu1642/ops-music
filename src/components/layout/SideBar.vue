@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { SMenuItem } from "@/components/ui/SMenu.vue";
-import type { SSelectOption } from "@/components/ui/SSelect.vue";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import type { ContentScope } from "@/types/collection";
 import { SIDEBAR_GROUP_MY_PLAYLISTS, SIDEBAR_GROUP_SUBSCRIBED } from "@/types/settings";
@@ -11,16 +10,12 @@ import { usePlaylistStore } from "@/stores/playlist";
 import { useUserStore } from "@/stores/user";
 import { useDownloadStore } from "@/stores/download";
 import { useHeartMode } from "@/composables/useHeartMode";
-import { useSettingsDialog } from "@/settings/useSettingsDialog";
 import * as player from "@/core/player";
 import IconLucideListMusic from "~icons/lucide/list-music";
 import IconLucidePlus from "~icons/lucide/plus";
-import IconLucideChevronDown from "~icons/lucide/chevron-down";
 import IconLucideEyeOff from "~icons/lucide/eye-off";
-import IconLucideSettings2 from "~icons/lucide/settings-2";
 import IconSpHeartMode from "~icons/sp/heart-mode";
 import SButton from "@/components/ui/SButton.vue";
-import SPopselect from "@/components/ui/SPopselect.vue";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -31,7 +26,6 @@ const playlistStore = usePlaylistStore();
 const userStore = useUserStore();
 const downloadStore = useDownloadStore();
 const { enterHeartMode } = useHeartMode();
-const settingsDialog = useSettingsDialog();
 
 /** 心动模式 */
 const toggleHeartMode = useThrottleFn((): void => {
@@ -39,22 +33,15 @@ const toggleHeartMode = useThrottleFn((): void => {
   else void enterHeartMode();
 }, 800);
 
-const sourceOptions = computed<SSelectOption[]>(() => [
-  { value: "local", label: t("collection.localPlaylist") },
-  { value: "online", label: t("collection.onlinePlaylist") },
-]);
-
 const createDialogOpen = ref(false);
-const createMode = ref<ContentScope>("local");
+const createMode = ref<ContentScope>("online");
 
 const handleCreate = (): void => {
-  createMode.value = status.myPlaylistSource;
   createDialogOpen.value = true;
 };
 
 /** 新建成功后跳转到该歌单 */
 const handleCreated = (playlistId: string, scope: ContentScope): void => {
-  status.myPlaylistSource = scope;
   router.push(`/collection/${scope === "local" ? "local" : "netease"}/playlist/${playlistId}`);
 };
 
@@ -62,28 +49,9 @@ const handleCreated = (playlistId: string, scope: ContentScope): void => {
 const renderMyHeader = () =>
   h("div", { class: "flex items-center justify-between gap-2 pl-3 pr-1 min-h-10" }, [
     h(
-      SPopselect,
-      {
-        modelValue: status.myPlaylistSource,
-        options: sourceOptions.value,
-        side: "bottom",
-        align: "start",
-        "onUpdate:modelValue": (value) => (status.myPlaylistSource = value as ContentScope),
-      },
-      {
-        trigger: () =>
-          h(
-            "span",
-            {
-              class:
-                "inline-flex items-center gap-1 text-sm text-on-surface-variant/70 hover:text-on-surface cursor-pointer leading-none transition-colors duration-200",
-            },
-            [
-              t("collection.my", { type: t("collection.playlist") }),
-              h(IconLucideChevronDown, { class: "size-3.5" }),
-            ],
-          ),
-      },
+      "span",
+      { class: "text-sm text-on-surface-variant/70" },
+      t("collection.my", { type: t("collection.playlist") }),
     ),
     h(
       SButton,
@@ -104,30 +72,20 @@ const renderSubscribedHeader = () =>
 
 const hiddenKeys = computed(() => new Set(appearance.sidebarHiddenKeys));
 
-/** 我的歌单 */
+/** 我的歌单：在线歌单（我喜欢的音乐 + 创建的歌单） */
 const myPlaylistItems = computed<SMenuItem[]>(() => {
   const showCover = appearance.sidebarPlaylistCover;
   const hidden = hiddenKeys.value;
-  const local = status.myPlaylistSource === "local";
-  const items: SMenuItem[] = local
-    ? playlistStore.playlists.map((pl) => ({
-        key: `/collection/local/playlist/${pl.id}`,
-        label: pl.title,
-        icon: markRaw(IconLucideListMusic),
-        cover: pl.cover ?? "",
-        showCover,
-      }))
-    : userStore.createdPlaylists.slice(1).map((pl) => ({
-        key: `/collection/netease/playlist/${pl.id}`,
-        label: pl.name,
-        icon: markRaw(IconLucideListMusic),
-        cover: pl.cover ?? "",
-        showCover,
-      }));
-  const order = local
-    ? appearance.sidebarPlaylistOrder.myLocal
-    : appearance.sidebarPlaylistOrder.myOnline;
-  return applySavedOrder(items, order).filter((item) => !hidden.has(item.key));
+  const items: SMenuItem[] = userStore.createdPlaylists.map((pl) => ({
+    key: `/collection/netease/playlist/${pl.id}`,
+    label: pl.name,
+    icon: markRaw(IconLucideListMusic),
+    cover: pl.cover ?? "",
+    showCover,
+  }));
+  return applySavedOrder(items, appearance.sidebarPlaylistOrder.myOnline).filter(
+    (item) => !hidden.has(item.key),
+  );
 });
 
 /** 收藏的歌单 */
@@ -219,12 +177,9 @@ const sidebarScrollClass = computed(() =>
   appearance.sidebarCollapsed ? "[&::-webkit-scrollbar]:hidden" : "[scrollbar-gutter:stable]",
 );
 
-/** 收藏分组沿用原逻辑：仅在线歌单来源、未被隐藏且列表非空时才渲染 */
+/** 收藏分组沿用原逻辑：未被隐藏且列表非空时才渲染 */
 const showSubscribed = computed(
-  () =>
-    !hiddenKeys.value.has(SIDEBAR_GROUP_SUBSCRIBED) &&
-    status.myPlaylistSource === "online" &&
-    subscribedItems.value.length > 0,
+  () => !hiddenKeys.value.has(SIDEBAR_GROUP_SUBSCRIBED) && subscribedItems.value.length > 0,
 );
 
 /** 侧栏菜单：导航 + 我的歌单 + 收藏歌单，三块共用同一个滚动容器一起滑动 */
@@ -277,11 +232,6 @@ const contextMenuItems = computed<DropdownMenuItem[]>(() => {
       icon: markRaw(IconLucideEyeOff),
       show: hideable,
     },
-    {
-      key: "customize",
-      label: t("nav.menu.customizeSidebar"),
-      icon: markRaw(IconLucideSettings2),
-    },
   ];
 });
 
@@ -293,7 +243,6 @@ const onContextMenuSelect = (key: string): void => {
     }
     return;
   }
-  if (key === "customize") settingsDialog.show("appearance", "sidebarCustomize");
 };
 
 const activeKey = computed(() => {

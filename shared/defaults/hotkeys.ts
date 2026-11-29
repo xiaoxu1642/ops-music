@@ -135,6 +135,29 @@ export const defaultHotkeyBindings: HotkeyBindingsMap = HOTKEY_ACTIONS.reduce((a
   return acc;
 }, {} as HotkeyBindingsMap);
 
+/** 本版本退役的动作：设置页不再展示，绑定保持出厂值继续生效 */
+export const RETIRED_HOTKEY_ACTIONS: ReadonlySet<HotkeyActionId> = new Set([
+  "player.seekBack",
+  "player.seekForward",
+  "player.volumeUp",
+  "player.volumeDown",
+  "player.cycleRepeat",
+  "player.toggleShuffle",
+  "view.openPlayer",
+  "view.closePlayer",
+  "view.togglePlaylist",
+  "view.openSearch",
+  "view.searchInPage",
+]);
+
+/** 本版本强制停用的应用内快捷键：忽略存档绑定，避免与输入框按键冲突 */
+export const FORCE_OFF_INAPP_ACTIONS: ReadonlySet<HotkeyActionId> = new Set([
+  "player.togglePlay",
+  "player.prev",
+  "player.next",
+  "window.toggleTaskbarLyric",
+]);
+
 /** 默认完整配置 */
 export const defaultHotkeyConfig: HotkeyConfig = {
   globalEnabled: true,

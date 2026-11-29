@@ -1,22 +1,7 @@
 import type { SettingCategory } from "@/types/settings-schema";
-import { LYRIC_SUPPORTED_PLATFORMS } from "@/types/settings";
 import { useSettingsStore } from "@/stores/settings";
-import AmllDbServerConfig from "@/components/settings/custom/AmllDbServerConfig.vue";
-import LocalLyricRepoConfig from "@/components/settings/custom/LocalLyricRepoConfig.vue";
-import LyricSourceOrderConfig from "@/components/settings/custom/LyricSourceOrderConfig.vue";
-import LyricFormatOrderConfig from "@/components/settings/custom/LyricFormatOrderConfig.vue";
 import ExcludeLyricsConfig from "@/components/settings/custom/ExcludeLyricsConfig.vue";
 import IconLucideMic2 from "~icons/lucide/mic-2";
-
-/** 来源偏好选项：auto + 全部平台（来自平台总表）+ self */
-const lyricSourcePreferenceOptions = [
-  { value: "auto", labelKey: "settings.lyricSourcePreference.auto" },
-  ...LYRIC_SUPPORTED_PLATFORMS.map((platform) => ({
-    value: platform,
-    labelKey: `settings.lyricSourcePreference.${platform}`,
-  })),
-  { value: "self", labelKey: "settings.lyricSourcePreference.self" },
-];
 
 /** 当前歌词引擎 */
 const lyricEngine = () => useSettingsStore().lyric.engine;
@@ -28,45 +13,6 @@ const lyricCategory: SettingCategory = {
     {
       id: "lyricContent",
       items: [
-        {
-          key: "lyricSourcePreference",
-          type: "select",
-          binding: { store: "settings", path: "lyric.lyricSourcePreference" },
-          options: lyricSourcePreferenceOptions,
-          defaultValue: "auto",
-          childrenCondition: () => useSettingsStore().lyric.lyricSourcePreference === "auto",
-          children: [
-            {
-              key: "smartPreferOnline",
-              type: "switch",
-              binding: { store: "settings", path: "lyric.smartPreferOnline" },
-              defaultValue: false,
-            },
-          ],
-        },
-        {
-          key: "lyricSourceOrder",
-          type: "custom",
-          component: LyricSourceOrderConfig,
-        },
-        {
-          key: "lyricFormatOrder",
-          type: "custom",
-          component: LyricFormatOrderConfig,
-        },
-        {
-          key: "detectBackgroundLyrics",
-          type: "switch",
-          binding: { store: "settings", path: "lyric.detectBackgroundLyrics" },
-          defaultValue: true,
-        },
-        {
-          key: "enableLrcmuxWordLyric",
-          type: "switch",
-          binding: { store: "settings", path: "lyric.enableLrcmuxWordLyric" },
-          defaultValue: false,
-          tag: { text: "Beta" },
-        },
         {
           key: "cjkTransform",
           type: "select",
@@ -87,41 +33,6 @@ const lyricCategory: SettingCategory = {
             { value: "t2jp", labelKey: "settings.cjkTransform.t2jp" },
           ],
           defaultValue: "none",
-        },
-      ],
-    },
-    {
-      id: "lyricTTML",
-      items: [
-        {
-          key: "enableOnlineTTMLLyric",
-          type: "switch",
-          binding: { store: "settings", path: "system.lyric.enableOnlineTTMLLyric" },
-          defaultValue: false,
-          tag: { text: "Beta" },
-          children: [
-            {
-              key: "amllDbServer",
-              type: "custom",
-              component: AmllDbServerConfig,
-              binding: { store: "settings", path: "system.lyric.amllDbServer" },
-            },
-          ],
-        },
-        {
-          key: "enableLocalTTMLOverride",
-          type: "switch",
-          binding: { store: "settings", path: "system.localLyric.enableLocalTTMLOverride" },
-          defaultValue: false,
-          tag: { text: "Beta" },
-          children: [
-            {
-              key: "localLyricRepoDir",
-              type: "custom",
-              component: LocalLyricRepoConfig,
-              binding: { store: "settings", path: "system.localLyric.repoDir" },
-            },
-          ],
         },
       ],
     },
@@ -481,17 +392,6 @@ const lyricCategory: SettingCategory = {
           defaultValue: 0.2,
           marks: { 0: "0", 0.2: "0.2", 1: "1" },
           visible: () => lyricEngine() === "physics",
-        },
-      ],
-    },
-    {
-      id: "media",
-      items: [
-        {
-          key: "systemMediaControls",
-          type: "switch",
-          binding: { store: "settings", path: "media.systemMediaControls" },
-          defaultValue: true,
         },
       ],
     },

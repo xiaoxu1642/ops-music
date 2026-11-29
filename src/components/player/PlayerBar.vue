@@ -16,7 +16,7 @@ const status = useStatusStore();
 const settings = useSettingsStore();
 const media = useMediaStore();
 const fav = useFavorite();
-const { position, duration, isPlayerExpanded } = storeToRefs(status);
+const { position, duration } = storeToRefs(status);
 const { formatTooltip, snapToNearestLyric } = useProgressLyric();
 
 /** 是否是浮动模式 */
@@ -49,11 +49,6 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
 <template>
   <!-- 浮动模式 -->
   <div v-if="isFloating" class="relative flex items-center px-4 gap-4 min-w-0">
-    <SpectrumCanvas
-      class="spectrum-veil wave-veil absolute inset-x-0 bottom-0 rounded-full pointer-events-none"
-      :active="!isPlayerExpanded"
-      mode="wave"
-    />
     <PlayerControls compact />
     <div class="flex flex-col flex-1 min-w-0 gap-1 pt-2 pb-1">
       <div class="flex items-center gap-2 min-w-0">
@@ -121,11 +116,6 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
   </div>
   <!-- 默认模式 -->
   <div v-else class="relative h-full">
-    <SpectrumCanvas
-      class="spectrum-veil wave-veil absolute inset-x-0 bottom-0 pointer-events-none"
-      :active="!isPlayerExpanded"
-      mode="wave"
-    />
     <div class="absolute left-0 right-0 top-0 -translate-y-1/2 z-10">
       <SSlider
         :model-value="position"
@@ -208,13 +198,12 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
-/* 墨极光：进度条发光填充，色相跟随 --s-hue */
+/* 墨极光：进度条渐变填充，色相跟随 --s-hue */
 :deep(.s-slider-fill) {
   background: linear-gradient(
     90deg,
     hsl(var(--s-hue) 85% 58%),
     hsl(calc(var(--s-hue) + 55) 82% 64%)
   );
-  box-shadow: 0 0 10px hsla(var(--s-hue), 90%, 60%, 0.55);
 }
 </style>

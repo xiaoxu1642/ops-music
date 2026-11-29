@@ -6,7 +6,6 @@ import IconLucidePlay from "~icons/lucide/play";
 import { getActiveDeviceId } from "@/core/player";
 import { setDeviceVolume } from "@/services/deviceVolume";
 import { useStatusStore } from "@/stores/status";
-import AutoMixComponents from "@/components/settings/custom/AutoMixComponents.vue";
 
 const playerCategory: SettingCategory = {
   id: "player",
@@ -26,16 +25,6 @@ const playerCategory: SettingCategory = {
           type: "switch",
           binding: { store: "settings", path: "system.player.rememberLastTrack" },
           defaultValue: false,
-        },
-        {
-          key: "searchPlayBehavior",
-          type: "select",
-          binding: { store: "settings", path: "player.searchPlayBehavior" },
-          options: [
-            { value: "current", labelKey: "settings.searchPlayBehavior.current" },
-            { value: "all", labelKey: "settings.searchPlayBehavior.all" },
-          ],
-          defaultValue: "current",
         },
         {
           key: "fadeEnabled",
@@ -59,7 +48,7 @@ const playerCategory: SettingCategory = {
           key: "loudnessNormalization",
           type: "switch",
           binding: { store: "settings", path: "system.player.loudnessNormalization" },
-          defaultValue: false,
+          defaultValue: true,
           tag: { text: "Beta" },
         },
       ],
@@ -78,7 +67,7 @@ const playerCategory: SettingCategory = {
             { value: "lossless", labelKey: "settings.songLevel.lossless" },
             { value: "hi-res", labelKey: "settings.songLevel.hi-res" },
           ],
-          defaultValue: "hq",
+          defaultValue: "hi-res",
         },
         {
           key: "allowTrialPlay",
@@ -118,21 +107,10 @@ const playerCategory: SettingCategory = {
           options: [
             { value: "none", labelKey: "settings.transitionMode.none" },
             { value: "crossfade", labelKey: "settings.transitionMode.crossfade" },
-            {
-              value: "automix",
-              labelKey: "settings.transitionMode.automix",
-            },
           ],
-          defaultValue: "none",
-          confirm: {
-            when: (next) => next === "automix",
-            whenCurrent: (current) => current !== "automix",
-            titleKey: "settings.confirm.highResourceTitle",
-            contentKey: "settings.confirm.automixHighResourceContent",
-            type: "warning",
-          },
+          defaultValue: "crossfade",
           action: async (mode) => {
-            if (mode !== "crossfade" && mode !== "automix") return;
+            if (mode !== "crossfade") return;
             const settings = useSettingsStore();
             settings.player.preloadNextTrack = true;
             if (!settings.system.cache.songCache.enabled) {
@@ -140,53 +118,6 @@ const playerCategory: SettingCategory = {
             }
           },
           children: [
-            {
-              key: "automixComponents",
-              type: "custom",
-              component: AutoMixComponents,
-              visible: () => useSettingsStore().player.transitionMode === "automix",
-            },
-            {
-              key: "automixCrossfadeFallback",
-              type: "switch",
-              binding: { store: "settings", path: "player.automixCrossfadeFallback" },
-              defaultValue: true,
-              visible: () => useSettingsStore().player.transitionMode === "automix",
-            },
-            {
-              key: "automixPreRollMs",
-              type: "slider",
-              binding: { store: "settings", path: "system.player.automixPreRollMs" },
-              min: 0,
-              max: 3000,
-              step: 100,
-              defaultValue: 1200,
-              visible: () => useSettingsStore().player.transitionMode === "automix",
-            },
-            {
-              key: "automixFullscreenPolicy",
-              type: "select",
-              binding: { store: "settings", path: "system.player.automixFullscreenPolicy" },
-              options: [
-                { value: "auto", labelKey: "settings.automixFullscreenPolicy.auto" },
-                { value: "skipDemucs", labelKey: "settings.automixFullscreenPolicy.skipDemucs" },
-                { value: "beatOnly", labelKey: "settings.automixFullscreenPolicy.beatOnly" },
-                { value: "unlimited", labelKey: "settings.automixFullscreenPolicy.unlimited" },
-              ],
-              defaultValue: "auto",
-              visible: () => useSettingsStore().player.transitionMode === "automix",
-            },
-            {
-              key: "automixLowRemainingGuardMs",
-              type: "slider",
-              binding: { store: "settings", path: "system.player.automixLowRemainingGuardMs" },
-              min: 0,
-              max: 60000,
-              step: 5000,
-              defaultValue: 0,
-              marks: { 0: "关闭", 15000: "15 秒", 30000: "30 秒", 60000: "60 秒" },
-              visible: () => useSettingsStore().player.transitionMode === "automix",
-            },
             {
               key: "transitionPreference",
               type: "select",

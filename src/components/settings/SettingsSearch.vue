@@ -64,7 +64,6 @@ const handleBlur = () => {
   <div class="relative">
     <SInput
       v-model="query"
-      class="settings-search-input"
       :placeholder="t('settings.search')"
       clearable
       @focus="isFocused = true"
@@ -107,19 +106,3 @@ const handleBlur = () => {
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.settings-search-input.border-primary {
-  border-color: rgb(var(--s-on-surface) / 0.15) !important;
-  box-shadow: none !important;
-}
-
-.settings-search-input.border-primary:hover,
-.settings-search-input.border-on-surface\/15:hover {
-  border-color: rgb(var(--s-on-surface) / 0.25) !important;
-}
-
-.settings-search-input :deep(input:focus-visible) {
-  outline: none !important;
-}
-</style>

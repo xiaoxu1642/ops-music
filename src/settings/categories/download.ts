@@ -1,5 +1,6 @@
 import type { SettingCategory } from "@/types/settings-schema";
 import DownloadDirConfig from "@/components/settings/custom/DownloadDirConfig.vue";
+import localCacheCategory from "@/settings/categories/localCache";
 import IconLucideDownload from "~icons/lucide/download";
 
 const downloadCategory: SettingCategory = {
@@ -54,10 +55,11 @@ const downloadCategory: SettingCategory = {
             { value: "artist", labelKey: "settings.downloadFolderScheme.artist" },
             { value: "artist-album", labelKey: "settings.downloadFolderScheme.artistAlbum" },
           ],
-          defaultValue: "none",
+          defaultValue: "artist-album",
         },
       ],
     },
+    ...(localCacheCategory.sections ?? []),
   ],
 };
 

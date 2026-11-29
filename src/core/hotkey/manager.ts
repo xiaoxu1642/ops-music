@@ -11,6 +11,7 @@ import { watch } from "vue";
 import { useHotkeyStore } from "@/stores/hotkey";
 import { parseAccelerator, matchParsed, type ParsedAccelerator } from "@shared/utils/accelerator";
 import type { HotkeyActionId } from "@shared/types/hotkey";
+import { FORCE_OFF_INAPP_ACTIONS } from "@shared/defaults/hotkeys";
 import { buildRegistry, dispatch } from "./registry";
 
 /**
@@ -37,6 +38,7 @@ const recompile = (): void => {
   const next: typeof compiled = [];
   const ids = Object.keys(store.bindings) as HotkeyActionId[];
   for (const id of ids) {
+    if (FORCE_OFF_INAPP_ACTIONS.has(id)) continue;
     const accel = store.bindings[id]?.inApp;
     if (!accel) continue;
     const parsed = parseAccelerator(accel);

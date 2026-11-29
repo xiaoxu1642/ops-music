@@ -589,7 +589,7 @@
       "externalLyric": "外部歌词",
       "appearance": "外观设置",
       "hotkeys": "快捷键配置",
-      "download": "下载设置",
+      "download": "下载与缓存",
       "localCache": "本地与缓存",
       "other": "其他设置",
       "about": "关于软件"
@@ -866,6 +866,7 @@
       "colInApp": "应用内",
       "colGlobal": "全局",
       "unbound": "未绑定",
+      "forceOff": "已停用",
       "recording": "请按下快捷键",
       "resetRow": "恢复默认",
       "resetAll": "全部恢复默认",

@@ -107,12 +107,12 @@ export const DEFAULT_SIDEBAR_NAV_GROUPS: SidebarNavGroup[] = [
   {
     name: "",
     showName: false,
-    keys: ["/", "/library", "/artists/local", "/albums/local", "/folders", "/stats"],
+    keys: ["/", "/stats"],
   },
   {
     name: "",
     showName: false,
-    keys: ["/liked", "/favorites", "/download", "/history"],
+    keys: ["/history"],
   },
 ];
 
