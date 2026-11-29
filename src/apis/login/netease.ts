@@ -107,6 +107,7 @@ export const fetchLoginStatus = async (): Promise<UserProfile | null> => {
     backgroundUrl: profile.backgroundUrl,
     signature: profile.signature,
     vipType: profile.vipType,
+    redVipLevel: profile.redVipLevel,
     gender: profile.gender,
     province: profile.province,
     city: profile.city,

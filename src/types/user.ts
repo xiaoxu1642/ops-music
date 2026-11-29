@@ -11,6 +11,8 @@ export interface UserProfile {
   signature?: string;
   /** 0=普通，非 0=黑胶 VIP */
   vipType?: number;
+  /** SVIP 等级（0 或缺省=非 SVIP） */
+  redVipLevel?: number;
   gender?: number;
   province?: number;
   city?: number;

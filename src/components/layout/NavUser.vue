@@ -32,6 +32,14 @@ onMounted(() => {
 
 const isVip = computed(() => !!user.profile?.vipType && user.profile.vipType !== 0);
 
+/** SVIP 判定与中文等级徽标文案 */
+const SVIP_LEVEL_CN = ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾"] as const;
+const isSvip = computed(() => (user.profile?.redVipLevel ?? 0) > 0);
+const svipLabel = computed(() => {
+  const lv = user.profile?.redVipLevel ?? 0;
+  return `SVIP·${SVIP_LEVEL_CN[lv - 1] ?? String(lv)}`;
+});
+
 /** 收藏计数 */
 const stats = computed(() => [
   {
@@ -106,7 +114,8 @@ const handleLogout = async (): Promise<void> => {
         <span class="text-sm text-on-surface max-w-[7rem] truncate">
           {{ user.profile?.nickname || t("login.unknownUser") }}
         </span>
-        <img v-if="isVip" :src="vipImg" alt="VIP" class="h-4 shrink-0" decoding="async" />
+        <span v-if="isSvip" class="svip-badge">{{ svipLabel }}</span>
+        <img v-else-if="isVip" :src="vipImg" alt="VIP" class="h-4 shrink-0" decoding="async" />
         <IconLucideChevronDown
           :class="[
             'size-3 text-on-surface-variant transition-transform duration-200',
@@ -140,7 +149,8 @@ const handleLogout = async (): Promise<void> => {
         >
           Lv.{{ user.level }}
         </span>
-        <img v-if="isVip" :src="vipImg" alt="VIP" class="h-4 shrink-0" decoding="async" />
+        <span v-if="isSvip" class="svip-badge">{{ svipLabel }}</span>
+        <img v-else-if="isVip" :src="vipImg" alt="VIP" class="h-4 shrink-0" decoding="async" />
       </div>
       <span
         v-if="user.profile?.signature"
@@ -223,3 +233,17 @@ const handleLogout = async (): Promise<void> => {
 
   <LoginDialog v-model:open="loginOpen" />
 </template>
+
+<style scoped>
+.svip-badge {
+  background: linear-gradient(135deg, #f7df8e, #e8b64c 45%, #f9e7a0 70%, #d99f2c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1;
+}
+</style>
