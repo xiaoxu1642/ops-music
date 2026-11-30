@@ -52,31 +52,46 @@ describe("system:fetchRemoteBytes 响应约束", () => {
 
   it("透传合法 URL 并沿用 fetchBytes 的超时与大小上限", async () => {
     mocks.fetchBytes.mockResolvedValue(Buffer.from([1, 2, 3]));
-    const url = "https://p1.music.126.net/abc.jpg?param=300y300";
-    await expect(handler()(null, url)).resolves.toEqual({
-      success: true,
-      data: Buffer.from([1, 2, 3]),
-    });
-    expect(mocks.fetchBytes).toHaveBeenCalledWith(url, {
-      requireImage: true,
-      timeoutMs: FETCH_BYTES_TIMEOUT_MS,
-    });
+    for (const url of [
+      "https://p1.music.126.net/abc.jpg?param=300y300",
+      "https://i0.hdslb.com/bfs/archive/cover.jpg",
+      "https://c.musicapp.migu.cn/cover.jpg",
+    ]) {
+      await expect(handler()(null, url)).resolves.toEqual({
+        success: true,
+        data: Buffer.from([1, 2, 3]),
+      });
+    }
+    expect(mocks.fetchBytes).toHaveBeenCalledTimes(3);
+    expect(mocks.fetchBytes).toHaveBeenCalledWith(
+      "https://p1.music.126.net/abc.jpg?param=300y300",
+      {
+        requireImage: true,
+        timeoutMs: FETCH_BYTES_TIMEOUT_MS,
+      },
+    );
     expect(FETCH_BYTES_TIMEOUT_MS).toBe(15_000);
     expect(FETCH_BYTES_MAX_BYTES).toBe(5 * 1024 * 1024);
   });
 
-  it("fetchBytes 拒绝的响应返回失败（空 MIME、非图片、超限）", async () => {
+  it("fetchBytes 拒绝的响应返回失败（非图片、超限）", async () => {
     mocks.fetchBytes.mockResolvedValue(null);
-    for (const url of [
-      "http://127.0.0.1:8080/no-mime",
-      "https://p1.music.126.net/api.json",
-      "https://p1.music.126.net/huge.jpg",
-    ]) {
+    for (const url of ["https://p1.music.126.net/api.json", "https://p1.music.126.net/huge.jpg"]) {
       await expect(handler()(null, url)).resolves.toEqual({
         success: false,
         error: "拉取远端图片失败",
       });
     }
-    expect(mocks.fetchBytes).toHaveBeenCalledTimes(3);
+    expect(mocks.fetchBytes).toHaveBeenCalledTimes(2);
+  });
+
+  it("拒绝环回地址与非白名单 host，不调用 fetchBytes", async () => {
+    for (const url of ["http://127.0.0.1:8080/no-mime", "https://evil.example.com/abc.jpg"]) {
+      await expect(handler()(null, url)).resolves.toEqual({
+        success: false,
+        error: "无效的 URL",
+      });
+    }
+    expect(mocks.fetchBytes).not.toHaveBeenCalled();
   });
 });

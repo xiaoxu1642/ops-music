@@ -10,6 +10,9 @@ export type RepeatMode = "list" | "one";
 /** 随机模式 */
 export type ShuffleMode = "off" | "on";
 
+/** 用户选择的歌曲过渡模式 */
+export type TransitionMode = "none" | "crossfade";
+
 /** 歌曲来源：本地 / 在线平台 */
 export type TrackSource = "local" | Platform;
 
@@ -209,7 +212,7 @@ export type PlayerEvent =
   | { type: "status"; data: PlayerStatus }
   | { type: "position"; data: { position: number; duration: number } }
   | { type: "transitionReady"; data: { id: string; position: number; endPosition?: number } }
-  | { type: "transition"; data: { active: boolean; mode: "crossfade" | "automix" } }
+  | { type: "transition"; data: { active: boolean; mode: TransitionMode } }
   | { type: "seek"; data: { position: number } }
   | { type: "ended" }
   | { type: "sourceError" }
@@ -264,11 +267,9 @@ export interface AudioStreamInfo {
   isLimiterActive: boolean;
 }
 
-/** PCM 预载与自动混音分析的独立就绪状态 */
+/** PCM 预载就绪状态 */
 export interface PreparedTrackResult {
   ready: boolean;
-  /** 当前曲展示时间轴上的计划入场点，仅在 AutoMix 就绪时返回 */
-  autoMixStartMs?: number;
 }
 
 /** 播放器 API */
@@ -279,15 +280,13 @@ export interface PlayerApi {
    * @param source - 本地音频文件或已完成下载的缓存文件路径
    * @param startMs - 预载起点，单位为毫秒，默认为 0
    * @param preference - 交叉过渡的曲尾交接偏好
-   * @param options - 自动混音模式和有效播放范围
-   * @returns PCM 槽位和自动混音计划各自的就绪状态
+   * @returns PCM 槽位就绪状态
    */
   prepareNext(
     id: string,
     source: string,
     startMs?: number,
     preference?: TransitionPreference,
-    options?: import("./automix").AutoMixPrepareOptions,
   ): Promise<PreparedTrackResult>;
   /**
    * 取消指定预载任务并释放缓存租约，不影响其他代次的任务
@@ -301,7 +300,6 @@ export interface PlayerApi {
    * @param remainingMs - 当前曲目剩余的墙钟时间
    * @param preference - 曲尾交接时机与淡化时长偏好
    * @param options - 下一曲的权威元数据和播放上下文
-   * @param mode - 过渡模式，省略时使用交叉过渡
    * @returns 交接成功时返回下一曲信息，未命中时返回失败响应
    */
   transitionPrepared(
@@ -310,7 +308,6 @@ export interface PlayerApi {
     remainingMs: number,
     preference: TransitionPreference,
     options: LoadOptions,
-    mode?: import("./automix").TransitionMode,
   ): Promise<IpcResponse<LoadResult>>;
   /** 加载音频（本地路径或网络地址）；可选下发权威 meta 用于 SMTC/托盘 */
   load: (source: string, options?: LoadOptions) => Promise<IpcResponse<LoadResult>>;

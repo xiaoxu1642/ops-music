@@ -11,8 +11,7 @@ import { useStatusStore } from "@/stores/status";
 import { useSettingsStore } from "@/stores/settings";
 import { useMediaStore } from "@/stores/media";
 import * as queue from "@/stores/queue";
-import { isAutoMixReady, connectAutoMixComponents } from "@/services/automix";
-import { AUTOMIX_ARM_LEAD_MS, NEXT_TRACK_WATCH_DEBOUNCE_MS } from "@shared/constants/playback";
+import { NEXT_TRACK_WATCH_DEBOUNCE_MS } from "@shared/constants/playback";
 import { isFullUiMode, isSmartTransitionEnabled } from "@/lifecycle/playbackGates";
 
 /** 预载结果 */
@@ -20,11 +19,9 @@ export interface NextTrackPreloadResult {
   trackId: string;
   /** 已就绪的原生槽位标识，缺省表示仅解析或缓存了音源 */
   preparedId?: string;
-  /** 仅在 AutoMix 就绪时存在，使用当前曲的展示时间轴 */
-  autoMixStartMs?: number;
   source: ResolvedTrackSource | null;
   contextKey: string;
-  /** AutoMix 分析代次，用于旧任务迟到时合并队列 */
+  /** 预载任务代次，用于旧任务迟到时合并队列 */
   generation?: number;
 }
 
@@ -38,7 +35,6 @@ let transitionPreparedId: string | null = null;
 let generationOwner: number | null = null;
 let latestRequestedGeneration = 0;
 let stopContextWatch: (() => void) | null = null;
-let stopAutoMixComponents: (() => void) | null = null;
 let watchDebounce: ReturnType<typeof setTimeout> | null = null;
 
 /**
@@ -48,7 +44,6 @@ let watchDebounce: ReturnType<typeof setTimeout> | null = null;
  */
 const buildContextKey = (track: Track): string => {
   const settings = useSettingsStore();
-  const status = useStatusStore();
 
   const parts = [
     track.id,
@@ -60,9 +55,6 @@ const buildContextKey = (track: Track): string => {
     settings.player.songLevel,
     settings.player.transitionMode,
     settings.player.transitionPreference,
-    ...(settings.player.transitionMode === "automix"
-      ? [isAutoMixReady(), status.speed, status.pitch, status.currentTrack?.id]
-      : []),
     settings.player.allowTrialPlay,
   ];
 
@@ -177,27 +169,19 @@ export const peekPreparedTrack = (track: Track): NextTrackPreloadResult | null =
 };
 
 /**
- * 将可交接槽位交给在途过渡，无对拍计划时由调用方安排交叉过渡
+ * 将可交接槽位交给在途交叉过渡
  * @param track - 本次交接的目标曲目
  * @param expectedId - 后台通知对应的槽位标识
- * @param positionMs - 当前曲展示时间，用于只在入场前提交变速
  * @returns 已接管的预载结果，迟到通知或槽位失效时返回 null
  */
 export const beginPreparedTransition = (
   track: Track,
   expectedId?: string,
-  positionMs?: number,
 ): NextTrackPreloadResult | null => {
   if (!isSmartTransitionEnabled()) return null;
   if (transitionPreparedId) return null;
   const prepared = peekPreparedTrack(track);
   if (!prepared?.source || (expectedId && prepared.preparedId !== expectedId)) return null;
-  if (
-    positionMs != null &&
-    prepared.autoMixStartMs != null &&
-    positionMs < prepared.autoMixStartMs - AUTOMIX_ARM_LEAD_MS
-  )
-    return null;
   const result = consumePreloadedTrack(track);
   if (!result?.preparedId) return null;
   transitionPreparedId = result.preparedId;
@@ -215,7 +199,7 @@ export const finishPreparedTransition = (id: string, rejected?: NextTrackPreload
   transitionPreparedId = null;
   generationOwner = null;
   if (rejected) {
-    cachedResult = { ...rejected, preparedId: undefined, autoMixStartMs: undefined };
+    cachedResult = { ...rejected, preparedId: undefined };
     currentContextKey = rejected.contextKey;
   }
   void window.api.player.cancelPrepared(id).catch(console.warn);
@@ -347,7 +331,6 @@ export const scheduleNextTrackPreload = (): void => {
         if (cachedPath) source = { source: cachedPath, fromCache: true, provider: "cache" };
       }
       let preparedId: string | undefined;
-      let autoMixStartMs: number | undefined;
       if (source.provider === "local" || source.fromCache) {
         const result = await window.api.player.prepareNext(
           id,
@@ -356,17 +339,9 @@ export const scheduleNextTrackPreload = (): void => {
           settings.player.transitionMode !== "none"
             ? settings.player.transitionPreference
             : undefined,
-          settings.player.transitionMode === "automix"
-            ? {
-                mode: "automix",
-                endMs: candidateTrack.cueEndMs,
-                analysisContext: { generation },
-              }
-            : undefined,
         );
         if (token !== currentToken) return;
         if (result.ready) preparedId = id;
-        autoMixStartMs = result.autoMixStartMs;
       }
       if (!preparedId) {
         await window.api.player.cancelPrepared(id);
@@ -378,7 +353,6 @@ export const scheduleNextTrackPreload = (): void => {
         source,
         contextKey,
         preparedId,
-        autoMixStartMs,
         generation,
       };
       if (!preparedId) {
@@ -404,17 +378,12 @@ export const scheduleNextTrackPreload = (): void => {
 export const installNextTrackPreloadWatchers = (): void => {
   if (stopContextWatch) return;
   const settings = useSettingsStore();
-  if (settings.player.transitionMode === "automix" && isSmartTransitionEnabled())
-    stopAutoMixComponents = connectAutoMixComponents();
   const status = useStatusStore();
   stopContextWatch = watch(
     () => [
       settings.player.preloadNextTrack,
       settings.player.transitionMode,
       settings.player.transitionPreference,
-      ...(settings.player.transitionMode === "automix"
-        ? [isAutoMixReady(), status.speed, status.pitch]
-        : []),
       settings.system.cache.songCache.enabled,
       settings.player.songLevel,
       settings.player.allowTrialPlay,
@@ -434,33 +403,18 @@ export const installNextTrackPreloadWatchers = (): void => {
       settings.system.localLyric.repoDir,
     ],
     () => {
-      syncAutoMixComponents();
       debouncedScheduleNextTrackPreload();
     },
     { flush: "post" },
   );
 };
 
-/** 按当前模式与过渡配置同步 AutoMix 组件订阅 */
-const syncAutoMixComponents = (): void => {
-  const settings = useSettingsStore();
-  if (settings.player.transitionMode === "automix" && isSmartTransitionEnabled()) {
-    stopAutoMixComponents ??= connectAutoMixComponents();
-    return;
-  }
-  stopAutoMixComponents?.();
-  stopAutoMixComponents = null;
-};
-
-/** 模式变化后刷新智能过渡能力，受限态取消预载并停止 AutoMix 订阅 */
+/** 模式变化后刷新智能过渡能力 */
 export const refreshSmartTransitionAvailability = (): void => {
   if (!isSmartTransitionEnabled()) {
-    stopAutoMixComponents?.();
-    stopAutoMixComponents = null;
     invalidateSmartTransitionForModeChange();
     return;
   }
-  syncAutoMixComponents();
   scheduleNextTrackPreload();
 };
 
@@ -470,7 +424,5 @@ export const disposeNextTrackPreload = (): void => {
   watchDebounce = null;
   stopContextWatch?.();
   stopContextWatch = null;
-  stopAutoMixComponents?.();
-  stopAutoMixComponents = null;
   invalidateSmartTransitionForModeChange();
 };

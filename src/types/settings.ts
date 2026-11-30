@@ -1,8 +1,7 @@
 import type { LyricFormat } from "@shared/types/lyrics";
 import { DEFAULT_LYRIC_FORMAT_ORDER as DEFAULT_LYRIC_FORMAT_ORDER_SHARED } from "@shared/types/lyrics";
 import type { Platform } from "@shared/types/platform";
-import type { TransitionPreference } from "@shared/types/player";
-import type { TransitionMode } from "@shared/types/automix";
+import type { TransitionMode, TransitionPreference } from "@shared/types/player";
 import type { CjkTransformMode } from "@shared/types/opencc";
 import type { QualityLevel } from "@/utils/quality";
 
@@ -244,8 +243,6 @@ export interface PlayerSettings {
   transitionMode: TransitionMode;
   /** 曲尾交接时机与淡化时长偏好 */
   transitionPreference: TransitionPreference;
-  /** AutoMix 不可用或失败时回退为交叉过渡（关闭则直接切歌） */
-  automixCrossfadeFallback: boolean;
   /** 搜索页播放行为 */
   searchPlayBehavior: SearchPlayBehavior;
 }

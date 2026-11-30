@@ -40,8 +40,6 @@ const mocks = vi.hoisted(() => ({
   cancel: vi.fn(),
   lyric: vi.fn(),
   componentStatus: vi.fn(),
-  componentSubscribe: vi.fn(),
-  componentUnsubscribe: vi.fn(),
 }));
 vi.mock("@/stores/settings", () => ({ useSettingsStore: () => mocks.settings }));
 vi.mock("@/stores/status", () => ({ useStatusStore: () => mocks.status }));
@@ -74,17 +72,11 @@ describe("下一曲真实预载", () => {
     mocks.settings.player.transitionPreference = "standard";
     mocks.settings.system.cache.songCache = { enabled: true };
     mocks.candidate.track = { id: "next", source: "netease" };
-    mocks.prepare.mockResolvedValue({ ready: true, autoMixStartMs: 20_000 });
+    mocks.prepare.mockResolvedValue({ ready: true });
     mocks.cancel.mockResolvedValue(undefined);
-    mocks.componentStatus.mockResolvedValue({ state: "missing", models: [] });
-    mocks.componentSubscribe.mockReturnValue(mocks.componentUnsubscribe);
     Object.assign(window, {
       api: {
         player: { prepareNext: mocks.prepare, cancelPrepared: mocks.cancel },
-        automix: {
-          onStatus: mocks.componentSubscribe,
-          getStatus: mocks.componentStatus,
-        },
       },
     });
   });
@@ -94,9 +86,7 @@ describe("下一曲真实预载", () => {
     preloader.disposeNextTrackPreload();
   });
 
-  it("AutoMix 分析不可用时将 PCM 交给交叉过渡，在途检查不能反复消费和重建槽位", async () => {
-    mocks.settings.player.transitionMode = "automix";
-    mocks.prepare.mockResolvedValue({ ready: true });
+  it("在途检查不能反复消费和重建交叉过渡槽位", async () => {
     mocks.resolve.mockResolvedValue({
       source: "C:/cache/next.bin",
       provider: "cache",
@@ -107,7 +97,6 @@ describe("下一曲真实预载", () => {
     await settle();
     const prepared = preloader.beginPreparedTransition(mocks.candidate.track as Track);
     expect(prepared?.preparedId).toBeTruthy();
-    expect(prepared?.autoMixStartMs).toBeUndefined();
     expect(mocks.prepare.mock.calls[0][3]).toBe("standard");
     for (let i = 0; i < 3; i++) {
       expect(preloader.beginPreparedTransition(mocks.candidate.track as Track)).toBeNull();
@@ -117,26 +106,6 @@ describe("下一曲真实预载", () => {
     expect(mocks.prepare).toHaveBeenCalledOnce();
     expect(mocks.cancel).not.toHaveBeenCalled();
     expect(preloader.consumePreloadedTrack(mocks.candidate.track as Track)).toBeNull();
-  });
-
-  it("AutoMix 提前准备完成时不提前变速，按显示时间在计划前两秒提交", async () => {
-    mocks.settings.player.transitionMode = "automix";
-    mocks.prepare.mockResolvedValue({ ready: true, autoMixStartMs: 20_000 });
-    mocks.resolve.mockResolvedValue({ source: "next.flac", provider: "local", fromCache: false });
-    const preloader = await import("./nextTrackPreloader");
-    preloader.scheduleNextTrackPreload();
-    await settle();
-    expect(mocks.prepare.mock.calls[0]![4]).toEqual({
-      mode: "automix",
-      endMs: undefined,
-      analysisContext: { generation: expect.any(Number) },
-    });
-    const track = mocks.candidate.track as Track;
-    expect(preloader.beginPreparedTransition(track, undefined, 10_000)).toBeNull();
-    expect(preloader.beginPreparedTransition(track, undefined, 17_999)).toBeNull();
-    expect(preloader.peekPreparedTrack(track)?.preparedId).toBeTruthy();
-    expect(preloader.beginPreparedTransition(track, undefined, 18_000)?.preparedId).toBeTruthy();
-    expect(mocks.prepare).toHaveBeenCalledOnce();
   });
 
   it("原生交接拒绝后保留音源等待正常切歌，后续进度检查不再创建 PCM", async () => {
@@ -156,41 +125,6 @@ describe("下一曲真实预载", () => {
     expect(preloader.consumePreloadedTrack(mocks.candidate.track as Track)?.source?.source).toBe(
       "next.flac",
     );
-  });
-
-  it("下载进度不作废 PCM，全部组件就绪后重新准备 AutoMix", async () => {
-    mocks.settings.player.transitionMode = "automix";
-    mocks.resolve.mockResolvedValue({ source: "next.flac", provider: "local", fromCache: false });
-    const service = await import("./automix");
-    service.autoMixComponentStatus.value = {
-      state: "missing",
-      models: [
-        { id: "beat", state: "ready", received: 1, total: 1 },
-        { id: "runtime", state: "ready", received: 1, total: 1 },
-      ],
-    };
-    const preloader = await import("./nextTrackPreloader");
-    preloader.scheduleNextTrackPreload();
-    await settle();
-    for (const received of [0, 50, 99]) {
-      service.autoMixComponentStatus.value = {
-        state: received === 99 ? "ready" : "downloading",
-        models: [
-          { id: "beat", state: "ready", received: 1, total: 1 },
-          { id: "runtime", state: "ready", received: 1, total: 1 },
-          {
-            id: "demucs",
-            state: received === 99 ? "ready" : "downloading",
-            received,
-            total: 99,
-          },
-        ],
-      };
-      preloader.scheduleNextTrackPreload();
-      await settle();
-    }
-    expect(mocks.prepare).toHaveBeenCalledTimes(2);
-    expect(mocks.cancel).toHaveBeenCalledOnce();
   });
 
   it("解析返回空值后允许同一候选重新预载", async () => {
@@ -370,7 +304,6 @@ describe("下一曲真实预载", () => {
         "C:/music/next.flac",
         undefined,
         "standard",
-        undefined,
       );
       expect(preloader.peekPreparedTrack(mocks.candidate.track as Track)?.preparedId).toBeDefined();
     },
@@ -397,12 +330,11 @@ describe("下一曲真实预载", () => {
       "C:/music/album.flac",
       120000,
       "standard",
-      undefined,
     );
     expect(preloader.peekPreparedTrack(mocks.candidate.track as Track)?.preparedId).toBeDefined();
   });
 
-  it("等待缓存完成后才准备原生槽位，并将缓存路径与代次交给切歌", async () => {
+  it("等待缓存完成后才准备原生槽位，并将缓存路径交给切歌", async () => {
     let finish!: (path: string) => void;
     const cacheRequest = vi.fn(
       () =>
@@ -423,16 +355,11 @@ describe("下一曲真实预载", () => {
     finish("C:/cache/next.bin");
     await settle();
     const id = mocks.prepare.mock.calls[0]![0];
-    expect(mocks.prepare).toHaveBeenCalledWith(
-      id,
-      "C:/cache/next.bin",
-      undefined,
-      "standard",
-      undefined,
-    );
+    expect(mocks.prepare).toHaveBeenCalledWith(id, "C:/cache/next.bin", undefined, "standard");
     const result = preloader.consumePreloadedTrack(mocks.candidate.track as Track);
     expect(result?.preparedId).toBe(id);
     expect(result?.source?.source).toBe("C:/cache/next.bin");
+    expect(result?.generation).toBeGreaterThan(0);
     expect(preloader.consumePreloadedTrack(mocks.candidate.track as Track)).toBeNull();
   });
 

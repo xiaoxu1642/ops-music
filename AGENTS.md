@@ -22,6 +22,8 @@ pnpm build:native         # Rust only; add `--dev` for debug
 
 `SKIP_NATIVE_BUILD=true` skips Rust during dev.
 
+**禁止构建 `automix-worker`**：AutoMix 功能已退役并彻底删除（2026-11-30），只保留 `none`（直切）与 `crossfade`（交叉过渡）。不得执行 `cargo build -p automix-worker`、`pnpm --filter automix-worker build` 或任何重建该 crate / `automix-worker.exe` 的命令；`Cargo.toml` workspace 成员已移除。`scripts/package-automix-runtime.ts` 与 `scripts/export-automix-model.py` 已删除。交叉过渡由渲染层与 audio-engine 原生通道完成，与 AutoMix 无关。
+
 `audio-engine` static-links FFmpeg via the `ffmpeg_audio` crate (vendor zip + cc-built at compile time). Zero environment dependency — no `FFMPEG_DIR` / `PKG_CONFIG_PATH`, no system FFmpeg required.
 
 ## Shell

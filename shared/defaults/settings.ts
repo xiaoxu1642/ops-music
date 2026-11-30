@@ -11,9 +11,6 @@ export const defaultSystemConfig: SystemConfig = {
     outputDevice: null,
     volume: 1,
     loudnessNormalization: true,
-    automixPreRollMs: 1200,
-    automixFullscreenPolicy: "auto",
-    automixLowRemainingGuardMs: 0,
     audioOutputMode: "shared",
     equalizer: {
       enabled: false,

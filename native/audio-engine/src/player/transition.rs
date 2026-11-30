@@ -95,6 +95,11 @@ impl InnerPlayer {
         if let Some(flag) = self.position_timer_stop.take() {
             flag.store(true, Ordering::Relaxed);
         }
+        // auto_play=false 时 commit_loaded 不启动 position/spectrum timer，
+        // 若此处不回收旧频谱线程，它会持旧 EventEmitter 每 50ms 推全零 fftData。
+        // 频谱线程只碰 TSFN 与 FftAnalyzer 自身锁、不取 inner 锁，join 不死锁；
+        // sleep_unless_stopped 每 10ms 检查标志，join 上限 ~10ms。
+        self.stop_spectrum_timer();
 
         if let Some(ref shared) = self.shared {
             shared.stop();

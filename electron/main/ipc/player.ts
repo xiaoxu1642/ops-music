@@ -4,10 +4,8 @@ import {
   takeTransitionReady,
   setCurrentTransitionRange,
   getTransitionEndMs,
-  getPreparedAutoMixPlan,
-  installPreparedAutoMixStems,
 } from "@main/services/playerPreload";
-import { extname } from "node:path";
+import { extname, resolve, sep } from "node:path";
 import { app, ipcMain, nativeImage, powerMonitor } from "electron";
 import { createHash } from "node:crypto";
 import { isWindowPresentable, sendToMain } from "@main/utils/broadcast";
@@ -36,12 +34,11 @@ import {
 import { setTaskbarThumbnailCover } from "@main/services/thumbnail";
 import { getMainWindow, setTaskbarProgress } from "@main/window";
 import { store } from "@main/store";
-import { appName, externalAppName, getSongCacheDir } from "@main/utils/config";
+import { appName, externalAppName, getAppCacheDir, getSongCacheDir } from "@main/utils/config";
 import * as songCache from "@main/services/songCache";
 import { parseArtists, parseAlbum, formatArtists, artistNames } from "@main/utils/metadata";
 import { playerLog } from "@main/utils/logger";
 import { updatePowerBlocker, releasePowerBlocker } from "@main/utils/powerBlocker";
-import { loadNativeModule } from "@main/utils/nativeLoader";
 import { ErrorCode } from "@shared/types/errors";
 import type {
   Artist,
@@ -50,13 +47,10 @@ import type {
   ShuffleMode,
   PlayerState,
   TransitionPreference,
-  PreparedTrackResult,
 } from "@shared/types/player";
 import type { MediaEvent } from "@main/services/media";
 import { JsPlayerEvent } from "@splayer/audio-engine";
 import type { JsMusicMetadata } from "@splayer/audio-engine";
-import type { AutoMixPrepareOptions, TransitionMode } from "@shared/types/automix";
-import { canAutoMix } from "@main/services/automix/planner";
 
 type AudioEngineModule = typeof import("@splayer/audio-engine");
 
@@ -242,7 +236,7 @@ const registerNativeEvents = (inst: InstanceType<AudioEngineModule["AudioPlayer"
             inst.getSpeed(),
           ),
         );
-        const readyId = takeTransitionReady(endPosition - posMs, inst.getSpeed(), inst.getPitch());
+        const readyId = takeTransitionReady(endPosition - posMs, inst.getSpeed());
         if (readyId) {
           sendToMain("player:event", {
             type: "transitionReady",
@@ -273,12 +267,7 @@ const registerNativeEvents = (inst: InstanceType<AudioEngineModule["AudioPlayer"
       case "transitionChanged": {
         if (event.transitionActive) {
           playerLog.info("曲尾交接点识别", {
-            reason:
-              event.transitionReason === "quiet"
-                ? "持续低能量"
-                : event.transitionReason === "planned"
-                  ? "AutoMix 计划落点"
-                  : "最迟交接边界",
+            reason: event.transitionReason === "quiet" ? "持续低能量" : "最迟交接边界",
             plannedFadeSeconds: event.transitionFadeSeconds,
           });
         }
@@ -286,7 +275,7 @@ const registerNativeEvents = (inst: InstanceType<AudioEngineModule["AudioPlayer"
           type: "transition",
           data: {
             active: event.transitionActive ?? false,
-            mode: event.transitionMode === "automix" ? "automix" : "crossfade",
+            mode: "crossfade",
           },
         } as const;
         sendToMain("player:event", transitionEvent);
@@ -409,27 +398,6 @@ const completeTrackLoad = (
   };
 };
 
-/**
- * 读取本次分析开始前的全屏态
- * @returns 模块不可用时返回 unknown，调用方按原行为继续
- */
-const readFullscreenState = (): boolean | "unknown" => {
-  try {
-    const native = loadNativeModule<{ isFullscreenAppRunning(): boolean }>(
-      "taskbar-lyric.node",
-      "taskbar-lyric",
-    );
-    if (!native) {
-      playerLog.warn("AutoMix 全屏态不可用");
-      return "unknown";
-    }
-    return native.isFullscreenAppRunning();
-  } catch (error) {
-    playerLog.warn("AutoMix 全屏态不可用", error);
-    return "unknown";
-  }
-};
-
 /** 播放器相关 IPC */
 export const registerPlayerIpc = (): void => {
   ipcMain.handle(
@@ -440,35 +408,9 @@ export const registerPlayerIpc = (): void => {
       source: string,
       startMs?: number,
       preference?: TransitionPreference,
-      options?: AutoMixPrepareOptions,
-    ): Promise<PreparedTrackResult> => {
-      let analysisOptions = options;
-      if (options?.mode === "automix") {
-        const player = getPlayer();
-        const positionMs = toMs(player.getPosition());
-        const fallbackEndMs = activeCueRange
-          ? activeCueRange.startMs + activeCueRange.durationMs
-          : toMs(player.getDuration());
-        const speed = player.getSpeed();
-        const remainingMs = Math.round(
-          Math.max(0, getTransitionEndMs(fallbackEndMs, positionMs, speed) - positionMs) /
-            Math.max(speed, 1),
-        );
-        analysisOptions = {
-          ...options,
-          analysisContext: {
-            generation: options.analysisContext?.generation ?? 0,
-            remainingMs,
-            fullscreen: readFullscreenState(),
-          },
-        };
-      }
-      const ready = await prepareNextTrack(id, source, startMs, preference, analysisOptions);
-      const plan = ready ? getPreparedAutoMixPlan(id) : undefined;
-      return {
-        ready,
-        autoMixStartMs: plan ? toDisplayPositionMs(plan.outStartMs) : undefined,
-      };
+    ) => {
+      const ready = await prepareNextTrack(id, source, startMs, preference);
+      return { ready };
     },
   );
   ipcMain.handle("player:cancelPrepared", (_event, id: string) => cancelPreparedTrack(id));
@@ -481,19 +423,10 @@ export const registerPlayerIpc = (): void => {
       remainingMs: number,
       preference: TransitionPreference,
       options: LoadOptions = {},
-      mode: TransitionMode = "crossfade",
     ) => {
       const seq = loadSeq;
       const current = getPlayer();
       try {
-        const automixPlan = mode === "automix" ? getPreparedAutoMixPlan(id) : undefined;
-        const automix = automixPlan?.stems ? automixPlan : undefined;
-        if (
-          mode === "automix" &&
-          (!automixPlan || !canAutoMix(current.getSpeed(), current.getPitch()))
-        )
-          return { success: false };
-        if (automix && !(await installPreparedAutoMixStems(id))) return { success: false };
         playerLog.info("开始寻找曲尾交接点", {
           to: options.meta?.title,
           preference,
@@ -515,26 +448,6 @@ export const registerPlayerIpc = (): void => {
           preference,
           options.meta?.cueEndMs == null ? undefined : options.meta.cueEndMs / 1000,
           endMs / 1000,
-          automix
-            ? {
-                outStartSeconds: automix.outStartMs / 1000,
-                inStartSeconds: automix.inStartMs / 1000,
-                durationSeconds: automix.durationMs / 1000,
-                outgoingRate: automix.outgoingRate,
-                levelRatio: store.get("player.loudnessNormalization") ? 1 : automix.levelRatio,
-                envelopes: automix.envelopes.map((span) => ({
-                  startSeconds: span.startMs / 1000,
-                  endSeconds: span.endMs / 1000,
-                })),
-                preRoll:
-                  automix.preRoll == null
-                    ? undefined
-                    : {
-                        startSeconds: automix.preRoll.startMs / 1000,
-                        endSeconds: automix.preRoll.endMs / 1000,
-                      },
-              }
-            : undefined,
         );
         if (seq !== loadSeq || current !== getPlayer()) return { success: false };
         if (!meta) {
@@ -594,9 +507,6 @@ export const registerPlayerIpc = (): void => {
     const autoPlay = options.autoPlay ?? true;
     const authoritative = options.meta ?? null;
     const cueRange = cueRangeFromTrack(authoritative);
-    const preparedAutoMix = options.preparedId
-      ? getPreparedAutoMixPlan(options.preparedId)
-      : undefined;
     activeCueRange = cueRange;
     setCurrentTransitionRange();
     const seq = ++loadSeq;
@@ -657,12 +567,12 @@ export const registerPlayerIpc = (): void => {
         applyDisplay(source.split(/[/\\]/).pop() || source, [], "", undefined, 0);
       }
       const meta = await inst
-        .load(source, cueRange || preparedAutoMix ? false : autoPlay, options.preparedId)
+        .load(source, cueRange ? false : autoPlay, options.preparedId)
         .finally(() => {
           if (options.preparedId) cancelPreparedTrack(options.preparedId);
         });
       if (seq !== loadSeq || inst !== getPlayer()) return fail(ErrorCode.LOAD_SUPERSEDED);
-      if (cueRange || preparedAutoMix) {
+      if (cueRange) {
         const expectedStart = (cueRange?.startMs ?? 0) / 1000;
         if (meta.preparedPosition !== expectedStart) await inst.seek(expectedStart);
         if (seq !== loadSeq || inst !== getPlayer()) return fail(ErrorCode.LOAD_SUPERSEDED);
@@ -889,6 +799,29 @@ export const registerPlayerIpc = (): void => {
     }
   });
 
+  /**
+   * 校验歌词文件是否位于已授权的根目录
+   *
+   * @param filePath - 渲染层传入的歌词文件路径
+   * @returns 绝对路径在授权根内时返回该路径，否则返回 null
+   */
+  const resolveAuthorizedLyricPath = (filePath: unknown): string | null => {
+    if (typeof filePath !== "string" || !filePath) return null;
+    const absolute = resolve(filePath);
+    const roots = [
+      ...((store.get("library.scanDirs") as string[] | undefined) ?? []),
+      store.get("localLyric.repoDir") || "",
+      getAppCacheDir(),
+    ];
+    return roots.some((root) => {
+      if (typeof root !== "string" || !root) return false;
+      const base = resolve(root);
+      return absolute === base || absolute.startsWith(base + sep);
+    })
+      ? absolute
+      : null;
+  };
+
   // 按需读取外部歌词文件内容
   // 后缀白名单：该通道只服务歌词文件，防止被当成任意文件读取接口
   // 必须与引擎扫描列表一致（native/audio-engine/src/metadata.rs 的 LYRIC_EXTENSIONS）
@@ -904,11 +837,13 @@ export const registerPlayerIpc = (): void => {
   ]);
   ipcMain.handle("player:readLyricFile", async (_event, filePath: string) => {
     try {
-      const ext = extname(filePath).toLowerCase();
+      const authorized = resolveAuthorizedLyricPath(filePath);
+      if (!authorized) return fail(ErrorCode.FILE_NOT_FOUND);
+      const ext = extname(authorized).toLowerCase();
       if (!LYRIC_FILE_EXTS.has(ext)) {
         return fail(ErrorCode.UNKNOWN, new Error(`不支持的歌词文件类型: ${ext}`));
       }
-      const content = await readFileAutoEncoding(filePath);
+      const content = await readFileAutoEncoding(authorized);
       return { success: true, data: content };
     } catch (error) {
       return fail(ErrorCode.UNKNOWN, error);

@@ -22,8 +22,7 @@ const mocks = vi.hoisted(() => {
   return {
     track,
     transitionPreference: "standard" as "conservative" | "standard" | "eager",
-    transitionMode: "crossfade" as "crossfade" | "automix",
-    automixCrossfadeFallback: false,
+    transitionMode: "crossfade" as "none" | "crossfade",
     shared,
     media,
     status: {
@@ -69,7 +68,6 @@ vi.mock("@/stores/settings", () => ({
     player: {
       transitionMode: mocks.transitionMode,
       transitionPreference: mocks.transitionPreference,
-      automixCrossfadeFallback: mocks.automixCrossfadeFallback,
     },
   }),
 }));
@@ -108,7 +106,7 @@ vi.mock("@/services/nextTrackPreloader", () => ({
   invalidateNextTrackPreload: mocks.invalidate,
   consumePreloadedTrack: mocks.consume,
   peekPreparedTrack: mocks.peek,
-  beginPreparedTransition: (_track: Track, expectedId?: string, _positionMs?: number) => {
+  beginPreparedTransition: (_track: Track, expectedId?: string) => {
     const result = mocks.peek();
     if (!result || (expectedId && result.preparedId !== expectedId)) return null;
     mocks.consume();
@@ -481,9 +479,8 @@ describe("交叉过渡的队列交接", () => {
     mocks.shared.repeatMode = "off";
     mocks.status.abLoop.enable = false;
     mocks.status.fmMode = false;
-    mocks.transitionPreference = "standard";
     mocks.transitionMode = "crossfade";
-    mocks.automixCrossfadeFallback = false;
+    mocks.transitionPreference = "standard";
     mocks.track.duration = 1000;
     mocks.status.pitch = 0;
     mocks.peek.mockReturnValue({
@@ -517,71 +514,33 @@ describe("交叉过渡的队列交接", () => {
     expect(mocks.onTrackEnded).toHaveBeenCalledWith(false);
   });
 
-  it.each([true, false])(
-    "AutoMix 有计划=%s 时按相应窗口提交，完成后才切换界面与真实进度",
-    async (hasPlan) => {
-      mocks.transitionMode = "automix";
-      mocks.automixCrossfadeFallback = true;
-      mocks.peek.mockReturnValue({
-        preparedId: "next-slot",
-        source: { source: "C:/cache/next.bin", fromCache: true, provider: "cache" },
-        autoMixStartMs: hasPlan ? 20_000 : undefined,
-      });
-      mocks.track.duration = 32000;
-      let complete!: (value: unknown) => void;
-      mocks.transition.mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            complete = resolve;
-          }),
-      );
-      const { trySmartTransition } = await import("./index");
-      if (!hasPlan) {
-        await trySmartTransition(1000);
-        expect(mocks.transition).not.toHaveBeenCalled();
-        expect(mocks.consume).not.toHaveBeenCalled();
-      }
-      const pending = trySmartTransition(hasPlan ? 1000 : 5000);
-      expect(mocks.status.playIndex).toBe(0);
-      expect(mocks.media.track.id).toBe("old");
-      expect(mocks.load).not.toHaveBeenCalled();
-      complete({
-        success: true,
-        data: {
-          detail: {},
-          mediaInfo: { duration: 32000 },
-          playback: { position: 8000, state: "playing", speed: 1, timestamp: Date.now() },
-        },
-      });
-      await pending;
-      expect(mocks.status.playIndex).toBe(1);
-      expect(mocks.media.track.id).toBe("next");
-      expect(mocks.status.position).toBeGreaterThanOrEqual(8000);
-      expect(mocks.load).not.toHaveBeenCalled();
-      expect(mocks.transition.mock.calls[0][5]).toBe(hasPlan ? "automix" : undefined);
-    },
-  );
-
-  it("关闭交叉过渡时没有 AutoMix 计划的曲目对留给正常切歌", async () => {
-    mocks.transitionMode = "automix";
-    mocks.peek.mockReturnValue({ preparedId: "next-slot", source: { source: "next.bin" } });
+  it("交叉过渡提交后等待原生完成，再切换界面与真实进度", async () => {
+    let complete!: (value: unknown) => void;
+    mocks.transition.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
     const { trySmartTransition } = await import("./index");
-    await trySmartTransition(5000);
-    expect(mocks.transition).not.toHaveBeenCalled();
-    expect(mocks.consume).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    [1.25, 0],
-    [1, 2],
-  ])("用户使用 %sx 和 %s 半音时不执行 AutoMix", async (speed, pitch) => {
-    mocks.transitionMode = "automix";
-    mocks.peek.mockReturnValue({ preparedId: "next-slot", autoMixStartMs: 20_000 });
-    mocks.status.speed = speed;
-    mocks.status.pitch = pitch;
-    const { trySmartTransition } = await import("./index");
-    await trySmartTransition(5000);
-    expect(mocks.transition).not.toHaveBeenCalled();
+    const pending = trySmartTransition(5000);
+    expect(mocks.status.playIndex).toBe(0);
+    expect(mocks.media.track.id).toBe("old");
+    expect(mocks.load).not.toHaveBeenCalled();
+    complete({
+      success: true,
+      data: {
+        detail: {},
+        mediaInfo: { duration: 1000 },
+        playback: { position: 8000, state: "playing", speed: 1, timestamp: Date.now() },
+      },
+    });
+    await pending;
+    expect(mocks.status.playIndex).toBe(1);
+    expect(mocks.media.track.id).toBe("next");
+    expect(mocks.status.duration).toBe(1000);
+    expect(mocks.load).not.toHaveBeenCalled();
+    expect(mocks.transition.mock.calls[0]).toHaveLength(5);
   });
 
   it("交接采用真实锚点并保留暂停状态，不将歌词归零", async () => {

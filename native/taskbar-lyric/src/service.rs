@@ -145,17 +145,25 @@ fn worker_loop(rx: &Receiver<TaskbarCommand>, tsfn: &LayoutTsfn) {
                     do_reinit(&mut strategy, last_hwnd);
                 }
 
-                if !run_update_with_retry(&mut strategy, final_width, &mut last_hwnd, tsfn, rx) {
-                    break;
+                match run_update_with_retry(&mut strategy, final_width, &mut last_hwnd, tsfn, rx) {
+                    Some(width) => last_width = width,
+                    None => break,
                 }
             }
 
             TaskbarCommand::Reinit => {
                 do_reinit(&mut strategy, last_hwnd);
-                if last_width > 0
-                    && !run_update_with_retry(&mut strategy, last_width, &mut last_hwnd, tsfn, rx)
-                {
-                    break;
+                if last_width > 0 {
+                    match run_update_with_retry(
+                        &mut strategy,
+                        last_width,
+                        &mut last_hwnd,
+                        tsfn,
+                        rx,
+                    ) {
+                        Some(width) => last_width = width,
+                        None => break,
+                    }
                 }
             }
 
@@ -184,14 +192,14 @@ fn do_reinit(strategy: &mut Option<Box<dyn TaskbarStrategy>>, last_hwnd: Option<
 /// 注意：`update_layout` 返回 `Some(layout)`（含"两侧空间都 0"这种合法的"无空间"情况）会立即 emit 并返回——
 /// 这种是真·无位置展示，不该被当成失败；只有真·扫描失败（UIA 树冷启拿不到内容）才会走重试。
 ///
-/// 返回 false 表示接收到 Stop，上层应退出 worker_loop
+/// 返回实际采用的宽度；Stop/Disconnected 返回 None，上层应退出 worker_loop
 fn run_update_with_retry(
     strategy: &mut Option<Box<dyn TaskbarStrategy>>,
     initial_width: i32,
     last_hwnd: &mut Option<usize>,
     tsfn: &LayoutTsfn,
     rx: &Receiver<TaskbarCommand>,
-) -> bool {
+) -> Option<i32> {
     const DELAYS_MS: &[u64] = &[0, 50, 150, 300, 600];
     let mut current_width = initial_width;
 
@@ -214,9 +222,9 @@ fn run_update_with_retry(
                     // 重试窗口内直接重建策略，否则命令被消费后外层不再执行 do_reinit，布局滞留旧任务栏
                     do_reinit(strategy, *last_hwnd);
                 }
-                Ok(TaskbarCommand::Stop) => return false,
+                Ok(TaskbarCommand::Stop) => return None,
                 Err(RecvTimeoutError::Timeout) => {}
-                Err(RecvTimeoutError::Disconnected) => return false,
+                Err(RecvTimeoutError::Disconnected) => return None,
             }
         }
 
@@ -227,12 +235,12 @@ fn run_update_with_retry(
             if let Some(layout) = s.update_layout(params) {
                 let js_layout: JsTaskbarLayout = layout.into();
                 tsfn.call(js_layout, ThreadsafeFunctionCallMode::NonBlocking);
-                return true;
+                return Some(current_width);
             }
         }
     }
 
-    true
+    Some(current_width)
 }
 
 fn create_strategy() -> Option<Box<dyn TaskbarStrategy>> {

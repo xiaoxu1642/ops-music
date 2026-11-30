@@ -141,7 +141,6 @@ export const useSettingsStore = defineStore(
       preloadNextTrack: false,
       transitionMode: "crossfade",
       transitionPreference: "standard",
-      automixCrossfadeFallback: true,
       searchPlayBehavior: "current",
     });
 
@@ -316,11 +315,7 @@ export const useSettingsStore = defineStore(
           preset: PresetSettings;
           player: PlayerSettings;
         };
-        if (
-          player.transitionMode !== "none" &&
-          player.transitionMode !== "crossfade" &&
-          player.transitionMode !== "automix"
-        ) {
+        if (player.transitionMode !== "none" && player.transitionMode !== "crossfade") {
           player.transitionMode = "none";
         }
         if (

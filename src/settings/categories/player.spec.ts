@@ -66,11 +66,6 @@ const Select = defineComponent({
               { "data-mode": "crossfade", onClick: () => emit("update:modelValue", "crossfade") },
               "crossfade",
             ),
-            h(
-              "button",
-              { "data-mode": "automix", onClick: () => emit("update:modelValue", "automix") },
-              "automix",
-            ),
           ],
         },
       ),
@@ -146,73 +141,5 @@ describe("播放过渡设置", () => {
     expect(mocks.player.preloadNextTrack).toBe(true);
     expect(mocks.setSystem).toHaveBeenCalledTimes(1);
     wrapper.unmount();
-  });
-
-  for (const confirmed of [false, true]) {
-    it(confirmed ? "确认 AutoMix 时启用预载和缓存" : "取消 AutoMix 确认时保留无过渡", async () => {
-      mocks.confirm.mockResolvedValue(confirmed);
-      const wrapper = mount(SettingsItem, {
-        props: { item: transitionItem },
-        global: {
-          plugins: [
-            createI18n({ legacy: false, locale: "zh-CN", missingWarn: false, fallbackWarn: false }),
-          ],
-          stubs: { SSelect: Select },
-        },
-      });
-      await wrapper.get('[data-mode="automix"]').trigger("click");
-      await flushPromises();
-      expect(mocks.confirm).toHaveBeenCalledOnce();
-      expect(mocks.enabled).toBe(confirmed ? "automix" : "none");
-      expect(mocks.player.preloadNextTrack).toBe(confirmed);
-      expect(mocks.setSystem).toHaveBeenCalledTimes(confirmed ? 1 : 0);
-      wrapper.unmount();
-    });
-  }
-
-  it("只有切入 AutoMix 时提示高占用", () => {
-    mocks.cache = { enabled: true };
-    expect(transitionItem.confirm!.when!("crossfade")).toBe(false);
-    expect(transitionItem.confirm!.when!("automix")).toBe(true);
-    expect(transitionItem.confirm!.when!("none")).toBe(false);
-    expect(transitionItem.confirm!.whenCurrent!("none")).toBe(true);
-    expect(transitionItem.confirm!.whenCurrent!("crossfade")).toBe(true);
-    expect(transitionItem.confirm!.whenCurrent!("automix")).toBe(false);
-  });
-});
-
-describe("AutoMix 环境感知设置", () => {
-  const children = () =>
-    playerCategory
-      .sections!.find((section) => section.id === "playbackTransition")!
-      .items.find((item) => item.key === "transitionMode")!.children!;
-
-  beforeEach(() => {
-    mocks.player.transitionMode = "none";
-  });
-
-  it("全屏策略与低剩余阈值绑定到主进程配置", () => {
-    const policy = children().find((child) => child.key === "automixFullscreenPolicy")!;
-    expect(policy.binding!.path).toBe("system.player.automixFullscreenPolicy");
-    expect(policy.options!.map((option) => option.value)).toEqual([
-      "auto",
-      "skipDemucs",
-      "beatOnly",
-      "unlimited",
-    ]);
-    expect(policy.defaultValue).toBe("auto");
-    const guard = children().find((child) => child.key === "automixLowRemainingGuardMs")!;
-    expect(guard.binding!.path).toBe("system.player.automixLowRemainingGuardMs");
-    expect(guard.defaultValue).toBe(0);
-  });
-
-  it("只在 AutoMix 过渡方式下可见", () => {
-    const policy = children().find((child) => child.key === "automixFullscreenPolicy")!;
-    const guard = children().find((child) => child.key === "automixLowRemainingGuardMs")!;
-    expect(policy.visible!()).toBe(false);
-    expect(guard.visible!()).toBe(false);
-    mocks.player.transitionMode = "automix";
-    expect(policy.visible!()).toBe(true);
-    expect(guard.visible!()).toBe(true);
   });
 });

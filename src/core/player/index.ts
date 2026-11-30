@@ -1,5 +1,5 @@
 import type { IpcResponse, LoadResult, PlaybackContext, Track } from "@shared/types/player";
-import { AUTOMIX_LOOKAHEAD_MS, TRANSITION_LOOKAHEAD_MS } from "@shared/constants/playback";
+import { TRANSITION_LOOKAHEAD_MS } from "@shared/constants/playback";
 import type { TagEditRequest, TagWriteOutcome } from "@shared/types/tagEditor";
 import type { PersonalFmOptions } from "@/types/netease";
 import { handleEvent } from "./events";
@@ -24,7 +24,6 @@ import {
   invalidateNextTrackPreload,
   installNextTrackPreloadWatchers,
   beginPreparedTransition,
-  peekPreparedTrack,
   finishPreparedTransition,
   refreshSmartTransitionAvailability,
   scheduleNextTrackPreload,
@@ -1009,10 +1008,7 @@ export const trySmartTransition = async (
   const remainingWallMs = remainingMs / Math.max(status.speed, 0.1);
   if (
     !Number.isFinite(remainingWallMs) ||
-    remainingWallMs >
-      (settings.player.transitionMode === "automix"
-        ? AUTOMIX_LOOKAHEAD_MS
-        : TRANSITION_LOOKAHEAD_MS[settings.player.transitionPreference]) ||
+    remainingWallMs > TRANSITION_LOOKAHEAD_MS[settings.player.transitionPreference] ||
     remainingWallMs < 1000
   )
     return;
@@ -1025,18 +1021,7 @@ export const trySmartTransition = async (
     shuffleMode: status.shuffleMode,
   });
   if (!candidate) return;
-  const slot = peekPreparedTrack(candidate.track);
-  const autoMix = settings.player.transitionMode === "automix" && slot?.autoMixStartMs != null;
-  // 不适合 AutoMix 的曲目对按设置改用交叉过渡，关闭时交给曲尾正常切歌
-  if (
-    (!autoMix &&
-      settings.player.transitionMode === "automix" &&
-      !settings.player.automixCrossfadeFallback) ||
-    (autoMix && (Math.abs(status.speed - 1) >= 0.0001 || status.pitch !== 0)) ||
-    (!autoMix && remainingWallMs > TRANSITION_LOOKAHEAD_MS[settings.player.transitionPreference])
-  )
-    return;
-  const prepared = beginPreparedTransition(candidate.track, preparedId, positionMs);
+  const prepared = beginPreparedTransition(candidate.track, preparedId);
   if (!prepared?.preparedId || !prepared.source) return;
   const shouldLog = lastLoggedTransitionId !== prepared.preparedId;
   if (shouldLog) lastLoggedTransitionId = prepared.preparedId;
@@ -1057,7 +1042,6 @@ export const trySmartTransition = async (
         context: status.currentPlaybackContext,
         autoPlay: true,
       },
-      ...(autoMix ? ["automix" as const] : []),
     );
     if (epoch !== transitionEpoch || isPlaybackRestrictedMode()) {
       if (shouldLog) console.info("[player:transition] 生命周期已切换，丢弃迟到的交接结果");

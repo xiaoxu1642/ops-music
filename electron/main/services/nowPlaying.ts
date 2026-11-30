@@ -178,11 +178,12 @@ export const onSpeedChange = (speed: number): void => {
   });
 };
 
-/**
- * 单曲偏移的合理上限（毫秒）
- * 超过视为误输入，clamp 防止极端值
- */
+/** 单曲偏移的合理上限（毫秒） */
 const LYRIC_OFFSET_LIMIT_MS = 60_000;
+/** 持久化偏移数量上限，超过后淘汰最旧写入 */
+const LYRIC_OFFSET_MAP_LIMIT = 1000;
+/** 偏移写入顺序，键在覆盖/清除时移到队尾，启动时以对象现有键顺序初始化 */
+const lyricOffsetOrder: string[] = Object.keys(store.get("player.lyricOffsets") ?? {});
 
 /**
  * 写入指定曲目的歌词偏移；0 视为清除
@@ -199,6 +200,15 @@ export const setLyricOffset = (trackId: string, offsetMs: number): void => {
   const map = { ...(store.get("player.lyricOffsets") ?? {}) };
   if (value === 0) delete map[key];
   else map[key] = value;
+  // 覆盖与清除都视为最新写入，淘汰时始终删队首
+  const orderIndex = lyricOffsetOrder.indexOf(key);
+  if (orderIndex !== -1) lyricOffsetOrder.splice(orderIndex, 1);
+  if (value !== 0) lyricOffsetOrder.push(key);
+  while (Object.keys(map).length > LYRIC_OFFSET_MAP_LIMIT) {
+    const oldest = lyricOffsetOrder.shift();
+    if (!oldest) break;
+    delete map[oldest];
+  }
   store.set("player.lyricOffsets", map);
   // 影响当前曲目则更新运行时缓存并广播
   if (currentTrack && currentTrack.id === trackId) {

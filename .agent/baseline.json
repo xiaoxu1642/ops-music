@@ -1,11 +1,11 @@
 {
   "algorithm": "sha256-v1",
   "dependency_lock_hashes": {
-    "Cargo.lock": "025f173f9c4a61cff2d022132e27529cf18b13b9aafaeebcd19269b812fcaa54",
+    "Cargo.lock": "ec3fd9d215da601edc590bb131628a16d5debfdf567ec74d725af3b18a05e496",
     "pnpm-lock.yaml": "7fb7598c9966324f5427b96e52701c7eddc363c9cb5c0a99e1f5b3bb2a6cbf58"
   },
   "generated_by": "scripts/verify-baseline.sh compatible sha256-v1 recompute",
-  "git_head": "5a89ada50e3d02d47a8287a848e15c3d89c5da5c",
+  "git_head": "af016a6aef43559e3fca3102565c888325f7ad05",
   "repo": "C:\\KaiFa\\OpsMusic",
   "repo_mode": "git",
   "toolchain": {
@@ -25,9 +25,9 @@
   "verification": {
     "command": "baseline sha256-v1 recompute: git HEAD + worktree fingerprint + lock hashes + toolchain versions",
     "exit_code": 0,
-    "notes": "以当前 HEAD 与工作树为最新基准重算基线客观字段；本轮未改动源码，未执行编译/测试/门禁，原 verification 记录由本次基线重算记录替代。工作树含既有未提交内容，已如实计入指纹。",
-    "result": "baseline refreshed against current HEAD 5a89ada and current worktree"
+    "notes": "2026-11-30 发版 1.3.8 收口：9条🟡修复 + AutoMix彻底删除(28文件) + 版本号升级 + 测试债清零。typecheck exit0 / test:node 126pass / test:web 220pass / lint 257err(全竞品目录,项目自身0err)。native audio-engine/taskbar-lyric 已重编 .node 并 5件 MATCH。zip 138103484字节 unzip OK, runtime 1.3.8.0 冒烟 fullUiReady 756ms 0 ERROR。未 commit/push。",
+    "result": "baseline refreshed before 1.3.8 commit"
   },
-  "verified_at": "2026-11-30T16:57:11+08:00",
-  "worktree_fingerprint": "d5b0519c04b93edc9c43251092c73877087fcbf795ea26257f04a0180f5b0f82"
+  "verified_at": "2026-12-01T00:13:37.3659354+08:00",
+  "worktree_fingerprint": "2ca65183fce42dcd0459e7595a2437422a9f9a67b0685e7e981be5c2c028dbf5"
 }

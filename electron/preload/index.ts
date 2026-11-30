@@ -11,12 +11,6 @@ import type {
   TransitionPreference,
   PreparedTrackResult,
 } from "@shared/types/player";
-import type {
-  AutoMixComponentStatus,
-  AutoMixComponentId,
-  AutoMixPrepareOptions,
-  TransitionMode,
-} from "@shared/types/automix";
 import type { PlayEventInput, FavoriteEventInput } from "@shared/types/stats";
 import type { TagEditRequest } from "@shared/types/tagEditor";
 import type {
@@ -55,31 +49,6 @@ const getInstallType = (): "nsis" | "portable" | "appx" => {
 
 // 暴露给渲染进程的自定义 API
 const api = {
-  automix: {
-    /**
-     * 查询分析组件状态，不触发下载
-     * @returns 组件安装状态
-     */
-    getStatus: (): Promise<AutoMixComponentStatus> => ipcRenderer.invoke("automix:getStatus"),
-    /**
-     * 手动下载选中的模型或独立运行时
-     * @param id - 组件标识
-     * @returns 更新后的组件状态
-     */
-    download: (id: AutoMixComponentId): Promise<AutoMixComponentStatus> =>
-      ipcRenderer.invoke("automix:download", id),
-    /** 取消本次下载 */
-    cancelDownload: (): Promise<void> => ipcRenderer.invoke("automix:cancelDownload"),
-    /**
-     * 订阅组件状态并清理 HMR 遗留监听器
-     * @param callback - 安装和下载状态回调
-     * @returns 解绑函数
-     */
-    onStatus: (callback: (status: AutoMixComponentStatus) => void): (() => void) => {
-      ipcRenderer.removeAllListeners("automix:componentStatus");
-      return subscribe("automix:componentStatus", callback);
-    },
-  },
   config: {
     get: (keyPath: string) => ipcRenderer.invoke("config:get", keyPath),
     set: (keyPath: string, value: unknown) => ipcRenderer.invoke("config:set", keyPath, value),
@@ -101,17 +70,15 @@ const api = {
      * @param source - 本地音频文件或缓存文件路径
      * @param startMs - 预载起点，单位为毫秒
      * @param preference - 交接偏好，省略时只预载音频
-     * @param options - 自动混音模式和有效播放范围
-     * @returns PCM 槽位和自动混音计划各自的就绪状态
+     * @returns PCM 槽位就绪状态
      */
     prepareNext: (
       id: string,
       source: string,
       startMs?: number,
       preference?: TransitionPreference,
-      options?: AutoMixPrepareOptions,
     ): Promise<PreparedTrackResult> =>
-      ipcRenderer.invoke("player:prepareNext", id, source, startMs, preference, options),
+      ipcRenderer.invoke("player:prepareNext", id, source, startMs, preference),
     /**
      * 请求主进程取消预载并释放对应的缓存租约
      * @param id - 要取消的预载任务标识
@@ -124,7 +91,6 @@ const api = {
      * @param remainingMs - 当前曲目剩余的墙钟时间
      * @param preference - 曲尾交接时机与淡化时长偏好
      * @param options - 下一曲的权威元数据和播放上下文
-     * @param mode - 过渡模式，省略时使用交叉过渡
      * @returns 交接成功时返回下一曲信息
      */
     transitionPrepared: (
@@ -133,17 +99,8 @@ const api = {
       remainingMs: number,
       preference: TransitionPreference,
       options: LoadOptions,
-      mode?: TransitionMode,
     ) =>
-      ipcRenderer.invoke(
-        "player:transitionPrepared",
-        id,
-        source,
-        remainingMs,
-        preference,
-        options,
-        mode,
-      ),
+      ipcRenderer.invoke("player:transitionPrepared", id, source, remainingMs, preference, options),
     // 加载音频（本地路径或网络地址）
     load: (source: string, options?: LoadOptions) =>
       ipcRenderer.invoke("player:load", source, options ?? {}),
