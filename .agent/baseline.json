@@ -5,7 +5,7 @@
     "pnpm-lock.yaml": "7fb7598c9966324f5427b96e52701c7eddc363c9cb5c0a99e1f5b3bb2a6cbf58"
   },
   "generated_by": "scripts/verify-baseline.sh compatible sha256-v1 recompute",
-  "git_head": "c81e271e972c600af69a4930e8f0aa64fddcab00",
+  "git_head": "17b8dc4349f455bf044f46b8955b409c50254ed6",
   "repo": "C:\\KaiFa\\OpsMusic",
   "repo_mode": "git",
   "toolchain": {
@@ -25,9 +25,9 @@
   "verification": {
     "command": "baseline sha256-v1 recompute: git HEAD + worktree fingerprint + lock hashes + toolchain versions",
     "exit_code": 0,
-    "notes": "1.3.9 发版收口：网易云签到、播放历史同步、6 个动效计划、搜索框焦点透明。zip 138101607B / 115 files / 7z Everything is Ok；exe 1.3.9.0；win-unpacked 冒烟 fullUiReady 669ms，0 ERROR。typecheck / test:node 134pass / test:web 220pass / eslint（变更文件）/ build:win 通过。未 push。",
+    "notes": "1.3.9 发版收口：网易云签到、播放历史同步、6 个动效计划、搜索框焦点透明。zip 138101607B / 115 files / 7z Everything is Ok；exe 1.3.9.0；win-unpacked 冒烟 fullUiReady 669ms，0 ERROR。typecheck / test:node 134pass / test:web 220pass / eslint（变更文件）/ build:win 通过。main 与 tag v1.3.9 已推送。",
     "result": "release 1.3.9 built and smoke-tested"
   },
-  "verified_at": "2026-12-01T04:01:22.8065573+08:00",
-  "worktree_fingerprint": "83fed3e4bf970994765d73e0e45ec8a724cbf267d2efa9b55dd87de3344cd2b3"
+  "verified_at": "2026-12-01T04:07:25.1038061+08:00",
+  "worktree_fingerprint": "8c0f607292407c710c0ef0015142aedf907d8469a416b5fd745e784955442993"
 }
