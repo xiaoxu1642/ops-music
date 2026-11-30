@@ -11,7 +11,7 @@ import type {
   TransitionPreference,
   PreparedTrackResult,
 } from "@shared/types/player";
-import type { PlayEventInput, FavoriteEventInput } from "@shared/types/stats";
+import type { PlayEventInput, FavoriteEventInput, HistoryPlayInput } from "@shared/types/stats";
 import type { TagEditRequest } from "@shared/types/tagEditor";
 import type {
   LegacyPlaylistRecord,
@@ -472,12 +472,19 @@ const api = {
     },
   },
   stats: {
+    // 将历史页记录幂等回填到播放统计
+    importHistory: (entries: HistoryPlayInput[]) =>
+      ipcRenderer.invoke("stats:importHistory", entries),
+    // 清除历史回填记录
+    clearImportedHistory: () => ipcRenderer.invoke("stats:clearImportedHistory"),
     // 记录一次播放
     recordPlay: (event: PlayEventInput) => ipcRenderer.send("stats:recordPlay", event),
     // 记录一次收藏变更
     recordFavorite: (event: FavoriteEventInput) => ipcRenderer.send("stats:recordFavorite", event),
     // 取播放统计汇总
     getStatsSummary: () => ipcRenderer.invoke("stats:getStatsSummary"),
+    // 取播放历史口径的概览统计
+    getPlayHistoryOverview: () => ipcRenderer.invoke("stats:getPlayHistoryOverview"),
     // 取最常播放的曲目
     getTopTracks: (limit: number) => ipcRenderer.invoke("stats:getTopTracks", limit),
     // 取音乐库统计概览

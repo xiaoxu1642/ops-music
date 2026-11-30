@@ -17,12 +17,12 @@ interface RecentSongBody {
   };
 }
 
-/** playTime 兼容秒/毫秒；缺失时按返回顺序生成递减时间 */
-const toPlayedAt = (value: number | undefined, index: number): number => {
+/** playTime 兼容秒/毫秒；缺失时返回 0，交给稳定排序保留接口顺序 */
+const toPlayedAt = (value: number | undefined): number => {
   if (typeof value === "number" && Number.isFinite(value) && value > 0) {
     return value > 1e12 ? value : value * 1000;
   }
-  return Date.now() - index;
+  return 0;
 };
 
 /**
@@ -34,14 +34,17 @@ export const fetchOfficialRecentSongs = async (limit = 100): Promise<HistoryEntr
   const body = await neteaseCall<RecentSongBody>("record_recent_song", {
     limit: Math.max(1, Math.min(100, limit)),
   });
+  if (typeof body?.code === "number" && body.code !== 200) {
+    throw new Error(`官方最近播放同步失败（${body.code}）`);
+  }
   const list = body?.data?.list ?? [];
-  return list.flatMap((item, index) => {
+  return list.flatMap((item) => {
     const song = item.data;
     if (!song?.id || !song.name) return [];
     return [
       {
         track: songToTrack(song),
-        playedAt: toPlayedAt(item.playTime, index),
+        playedAt: toPlayedAt(item.playTime),
         origin: "netease" as const,
       },
     ];

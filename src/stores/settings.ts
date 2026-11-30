@@ -117,7 +117,7 @@ export const useSettingsStore = defineStore(
       sidebarPlaylistOrder: { myLocal: [], myOnline: [], subscribed: [] },
       showQualitySwitch: false,
       closeAction: "hide",
-      rememberCloseChoice: false,
+      rememberCloseChoice: true,
     });
 
     /** 播放器 */
@@ -173,11 +173,11 @@ export const useSettingsStore = defineStore(
       enableScale: true,
       bgAlwaysBelow: false,
       enableWordHighlight: true,
-      enableFloatAnimation: false,
+      enableFloatAnimation: true,
       enableEmphasizeEffect: false,
-      enableBlur: false,
+      enableBlur: true,
       hidePassedLines: false,
-      springPreset: "default",
+      springPreset: "jello",
       springMass: 0.9,
       springDamping: 15,
       springStiffness: 90,

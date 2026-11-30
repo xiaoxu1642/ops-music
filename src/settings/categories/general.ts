@@ -23,7 +23,7 @@ const generalCategory: SettingCategory = {
           key: "rememberCloseChoice",
           type: "switch",
           binding: { store: "settings", path: "appearance.rememberCloseChoice" },
-          defaultValue: false,
+          defaultValue: true,
         },
       ],
     },

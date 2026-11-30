@@ -162,7 +162,7 @@ const lyricCategory: SettingCategory = {
           key: "enableFloatAnimation",
           type: "switch",
           binding: { store: "settings", path: "lyric.enableFloatAnimation" },
-          defaultValue: false,
+          defaultValue: true,
           visible: () => lyricEngine() === "physics",
         },
         {
@@ -176,7 +176,7 @@ const lyricCategory: SettingCategory = {
           key: "enableBlur",
           type: "switch",
           binding: { store: "settings", path: "lyric.enableBlur" },
-          defaultValue: false,
+          defaultValue: true,
         },
         {
           key: "hidePassedLines",
@@ -238,7 +238,7 @@ const lyricCategory: SettingCategory = {
             { value: "noBounce", labelKey: "settings.springPreset.noBounce" },
             { value: "custom", labelKey: "settings.springPreset.custom" },
           ],
-          defaultValue: "default",
+          defaultValue: "jello",
           visible: () => lyricEngine() === "physics",
           childrenCondition: () => useSettingsStore().lyric.springPreset === "custom",
           children: [

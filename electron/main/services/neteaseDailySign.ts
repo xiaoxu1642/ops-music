@@ -5,7 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { app, BrowserWindow, Notification } from "electron";
+import { app, Notification } from "electron";
 import { writeFileSync as atomicWriteSync } from "atomically";
 import type {
   DailySignLogEntry,
@@ -20,6 +20,7 @@ import { NeteaseRequestError } from "@main/apis/netease/core/request";
 import { configDir } from "@main/utils/paths";
 import { neteaseLog } from "@main/utils/logger";
 import { broadcast } from "@main/utils/broadcast";
+import { getMainWindow } from "@main/window";
 
 const EVENING_HOUR = 21;
 const EVENING_MINUTE = 30;
@@ -185,8 +186,11 @@ const hasLogin = (): boolean => {
 const notify = (level: "info" | "warn" | "error", message: string): void => {
   const mode = store.get("system.neteaseDailySign.notifyMode");
   if (mode === "off") return;
-  const hasWindow = BrowserWindow.getAllWindows().some((win) => !win.isDestroyed());
-  if (mode === "toast" && hasWindow) {
+  const mainWindow = getMainWindow();
+  const hasVisibleWindow = Boolean(
+    mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible(),
+  );
+  if (mode === "toast" && hasVisibleWindow) {
     broadcast("dailySign:notice", { level, message });
     return;
   }
@@ -279,7 +283,7 @@ const readLedger = async (day: string): Promise<LedgerResult> => {
 
     const details =
       body.data && Array.isArray(body.data.details) ? (body.data.details as any[]) : [];
-    if ([...scanned, ...details].some((item) => isSignEntry(item, from, to))) {
+    if (details.some((item) => isSignEntry(item, from, to))) {
       return { counted: true, pages };
     }
     scanned.push(...details);
@@ -569,6 +573,11 @@ const scheduleRetry = (day: string): void => {
 
 const scheduleMorning = (): void => {
   clearTimer(morningTimer);
+  if (!isEnabled()) {
+    morningTimer = null;
+    nextMorningAt = null;
+    return;
+  }
   nextMorningAt = nextMorningAtMs();
   morningTimer = setTimeout(
     () => {
@@ -585,6 +594,11 @@ const scheduleMorning = (): void => {
 
 const scheduleEvening = (): void => {
   clearTimer(eveningTimer);
+  if (!isEnabled()) {
+    eveningTimer = null;
+    nextEveningAt = null;
+    return;
+  }
   nextEveningAt = nextEveningAtMs();
   eveningTimer = setTimeout(
     () => {
@@ -646,7 +660,13 @@ export const setDailySignEnabled = (enabled: boolean): void => {
     broadcastState();
     return;
   }
-  if (!initialized || inFlight) return;
+  if (!initialized) return;
+  if (inFlight) {
+    void inFlight.then(() => {
+      if (isEnabled() && !morningTimer && !eveningTimer) scheduleAll();
+    });
+    return;
+  }
   void runExclusive(runStartupFlow);
 };
 

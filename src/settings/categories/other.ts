@@ -14,13 +14,13 @@ const otherCategory: SettingCategory = {
         {
           key: "neteaseDailySignEnabled",
           type: "switch",
-          binding: { store: "settings", path: "system.neteaseDailySign.enabled" },
+          binding: { store: "settings", path: "system.system.neteaseDailySign.enabled" },
           defaultValue: true,
         },
         {
           key: "neteaseDailySignNotify",
           type: "select",
-          binding: { store: "settings", path: "system.neteaseDailySign.notifyMode" },
+          binding: { store: "settings", path: "system.system.neteaseDailySign.notifyMode" },
           options: [
             { value: "toast", labelKey: "settings.neteaseDailySignNotify.toast" },
             { value: "system", labelKey: "settings.neteaseDailySignNotify.system" },
@@ -31,13 +31,13 @@ const otherCategory: SettingCategory = {
         {
           key: "neteaseDailySignCatchUp",
           type: "switch",
-          binding: { store: "settings", path: "system.neteaseDailySign.catchUpOnLaunch" },
+          binding: { store: "settings", path: "system.system.neteaseDailySign.catchUpOnLaunch" },
           defaultValue: true,
         },
         {
           key: "neteaseDailySignRetry",
           type: "switch",
-          binding: { store: "settings", path: "system.neteaseDailySign.retryInWindow" },
+          binding: { store: "settings", path: "system.system.neteaseDailySign.retryInWindow" },
           defaultValue: true,
         },
         {

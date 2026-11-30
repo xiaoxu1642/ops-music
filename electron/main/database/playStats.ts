@@ -8,6 +8,8 @@ import type { Artist, Track } from "@shared/types/player";
 import type {
   PlayEventInput,
   FavoriteEventInput,
+  HistoryPlayInput,
+  PlayHistoryOverview,
   PlayStatsSummary,
   TopTrack,
   DailyPlayStats,
@@ -72,6 +74,61 @@ export const insertFavoriteEvent = (event: FavoriteEventInput): void => {
   }
 };
 
+/**
+ * 将历史页记录幂等回填到播放统计
+ * 只补当前统计里不存在的曲目，已有应用内播放的曲目不重复计数
+ * @param entries - 历史页条目
+ * @returns 实际新增的行数
+ */
+export const importPlayHistory = (entries: HistoryPlayInput[]): number => {
+  if (!isDbOpen() || entries.length === 0) return 0;
+  try {
+    const db = getDb();
+    const insert = db.prepare(
+      `INSERT INTO play_history (track_id, source, started_at, listened_ms, track_json)
+       SELECT ?, ?, ?, 0, ?
+       WHERE NOT EXISTS (
+         SELECT 1 FROM play_history WHERE source = ? AND track_id = ?
+       )`,
+    );
+    const run = db.transaction((items: HistoryPlayInput[]) => {
+      let imported = 0;
+      for (const entry of items) {
+        if (!entry?.track?.id) continue;
+        const result = insert.run(
+          entry.track.id,
+          entry.track.source,
+          Math.max(0, entry.playedAt),
+          JSON.stringify(entry.track),
+          entry.track.source,
+          entry.track.id,
+        );
+        imported += result.changes;
+      }
+      return imported;
+    });
+    return run(entries);
+  } catch (error) {
+    libraryLog.error("回填播放历史失败:", error);
+    return 0;
+  }
+};
+
+/**
+ * 清除历史页回填的记录
+ * 应用内真实播放事件的收听时长必大于 0，不会被此处误删
+ * @returns 删除的行数
+ */
+export const clearImportedHistory = (): number => {
+  if (!isDbOpen()) return 0;
+  try {
+    return getDb().prepare("DELETE FROM play_history WHERE listened_ms = 0").run().changes;
+  } catch (error) {
+    libraryLog.error("清除历史回填失败:", error);
+    return 0;
+  }
+};
+
 /** 今日 00:00 的 unix ms（本地时区） */
 const dayStartMs = (now: number): number => {
   const date = new Date(now);
@@ -123,6 +180,13 @@ const EMPTY_SUMMARY: PlayStatsSummary = {
   streakDays: 0,
 };
 
+const EMPTY_OVERVIEW: PlayHistoryOverview = {
+  trackCount: 0,
+  albumCount: 0,
+  artistCount: 0,
+  totalListenedMs: 0,
+};
+
 /**
  * 取播放统计汇总
  * 读盘失败时返回全 0
@@ -169,6 +233,64 @@ export const getStatsSummary = (): PlayStatsSummary => {
   } catch (error) {
     libraryLog.error("读取播放统计失败:", error);
     return EMPTY_SUMMARY;
+  }
+};
+
+/**
+ * 取播放历史口径的去重概览
+ * 历史回填行计入曲目/专辑/歌手数量，但不计入实际收听时长
+ * @returns 播放概览
+ */
+export const getPlayHistoryOverview = (): PlayHistoryOverview => {
+  try {
+    const db = getDb();
+    const trackRow = db
+      .prepare(
+        `SELECT COUNT(*) AS count FROM (
+           SELECT 1 FROM play_history GROUP BY source, track_id
+         )`,
+      )
+      .get() as { count: number };
+    const albumRow = db
+      .prepare(
+        `SELECT COUNT(*) AS count FROM (
+           SELECT 1
+           FROM play_history
+           WHERE TRIM(COALESCE(json_extract(track_json, '$.album.name'), '')) != ''
+           GROUP BY source,
+                    COALESCE(
+                      json_extract(track_json, '$.album.id'),
+                      json_extract(track_json, '$.album.name')
+                    )
+         )`,
+      )
+      .get() as { count: number };
+    const artistRow = db
+      .prepare(
+        `SELECT COUNT(*) AS count FROM (
+           SELECT 1
+           FROM play_history, json_each(play_history.track_json, '$.artists') artist
+           WHERE TRIM(COALESCE(json_extract(artist.value, '$.name'), '')) != ''
+           GROUP BY play_history.source,
+                    COALESCE(
+                      json_extract(artist.value, '$.id'),
+                      LOWER(json_extract(artist.value, '$.name'))
+                    )
+         )`,
+      )
+      .get() as { count: number };
+    const listenedRow = db
+      .prepare("SELECT COALESCE(SUM(listened_ms), 0) AS value FROM play_history")
+      .get() as { value: number };
+    return {
+      trackCount: trackRow.count,
+      albumCount: albumRow.count,
+      artistCount: artistRow.count,
+      totalListenedMs: listenedRow.value,
+    };
+  } catch (error) {
+    libraryLog.error("读取播放概览失败:", error);
+    return EMPTY_OVERVIEW;
   }
 };
 

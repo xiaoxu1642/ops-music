@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Component } from "vue";
-import type { LibraryStats } from "@shared/types/stats";
+import type { LibraryStats, PlayHistoryOverview } from "@shared/types/stats";
 import IconLucideMusic from "~icons/lucide/music";
 import IconLucideDisc3 from "~icons/lucide/disc-3";
 import IconLucideUser from "~icons/lucide/user";
@@ -10,6 +10,8 @@ import IconLucideHardDrive from "~icons/lucide/hard-drive";
 const props = defineProps<{
   /** 曲库统计概览 */
   stats: LibraryStats | null;
+  /** 播放历史口径概览 */
+  playStats: PlayHistoryOverview | null;
 }>();
 
 const { t } = useI18n();
@@ -62,23 +64,24 @@ const formatSizeParts = (bytes: number): { value: string; unit: string } => {
 /** 顶部概览卡片 */
 const overviewCards = computed<OverviewCard[]>(() => {
   const stats = props.stats;
-  const duration = stats ? formatDurationParts(stats.totalDurationMs) : null;
+  const playStats = props.playStats;
+  const duration = playStats ? formatDurationParts(playStats.totalListenedMs) : null;
   const size = stats ? formatSizeParts(stats.totalFileSize) : null;
   return [
     {
       key: "songs",
       icon: IconLucideMusic,
-      value: stats ? String(stats.trackCount) : "--",
+      value: playStats ? String(playStats.trackCount) : "--",
     },
     {
       key: "albums",
       icon: IconLucideDisc3,
-      value: stats ? String(stats.albumCount) : "--",
+      value: playStats ? String(playStats.albumCount) : "--",
     },
     {
       key: "artists",
       icon: IconLucideUser,
-      value: stats ? String(stats.artistCount) : "--",
+      value: playStats ? String(playStats.artistCount) : "--",
     },
     duration
       ? {

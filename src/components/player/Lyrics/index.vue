@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { LyricLine } from "@shared/types/lyrics";
 import { useSettingsStore } from "@/stores/settings";
+import { SPRING_PRESETS } from "@/types/settings";
 import DefaultLyrics from "./DefaultLyrics.vue";
 import LyricCredit from "./LyricCredit.vue";
 
@@ -37,11 +38,15 @@ type LyricEngineInstance = {
 
 const activeEngineRef = ref<LyricEngineInstance | null>(null);
 
-const springConfig = computed(() => ({
-  mass: settings.lyric.springMass,
-  damping: settings.lyric.springDamping,
-  stiffness: settings.lyric.springStiffness,
-}));
+const springConfig = computed(() => {
+  const preset = settings.lyric.springPreset;
+  if (preset !== "custom") return SPRING_PRESETS[preset];
+  return {
+    mass: settings.lyric.springMass,
+    damping: settings.lyric.springDamping,
+    stiffness: settings.lyric.springStiffness,
+  };
+});
 
 const setCurrentTime = (time: number, isSeeking = false) => {
   activeEngineRef.value?.setCurrentTime(time, isSeeking);

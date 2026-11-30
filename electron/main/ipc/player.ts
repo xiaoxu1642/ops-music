@@ -5,7 +5,7 @@ import {
   setCurrentTransitionRange,
   getTransitionEndMs,
 } from "@main/services/playerPreload";
-import { extname, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, resolve, sep } from "node:path";
 import { app, ipcMain, nativeImage, powerMonitor } from "electron";
 import { createHash } from "node:crypto";
 import { isWindowPresentable, sendToMain } from "@main/utils/broadcast";
@@ -61,6 +61,8 @@ interface CueRange {
 
 /** 当前加载的 CUE 分轨范围 */
 let activeCueRange: CueRange | null = null;
+/** 当前本地音源所在目录，用于放行同目录外挂歌词 */
+let activeLocalSourceDir: string | null = null;
 
 /** 从 Track 元数据提取 CUE 分轨范围 */
 const cueRangeFromTrack = (track: LoadOptions["meta"] | null | undefined): CueRange | null => {
@@ -339,6 +341,9 @@ const completeTrackLoad = (
     : parseArtists(meta.artist ?? "");
   const displayAlbum = authoritative?.album?.name ?? parseAlbum(meta.album ?? "")?.name ?? "";
   const localCover = isRemote ? null : (getPlayer().getCoverRaw() ?? null);
+  const localSourcePath = !isRemote ? (authoritative?.path ?? source) : null;
+  activeLocalSourceDir =
+    localSourcePath && isAbsolute(localSourcePath) ? dirname(resolve(localSourcePath)) : null;
   const artistText = formatArtists(displayArtists);
   const header = artistText ? `${displayTitle} - ${artistText}` : displayTitle || appName;
   mediaService.setMetadata({
@@ -812,11 +817,18 @@ export const registerPlayerIpc = (): void => {
       ...((store.get("library.scanDirs") as string[] | undefined) ?? []),
       store.get("localLyric.repoDir") || "",
       getAppCacheDir(),
+      activeLocalSourceDir ?? "",
     ];
+    const normalize = (value: string): string =>
+      process.platform === "win32" ? value.toLowerCase() : value;
+    const normalizedAbsolute = normalize(absolute);
     return roots.some((root) => {
       if (typeof root !== "string" || !root) return false;
       const base = resolve(root);
-      return absolute === base || absolute.startsWith(base + sep);
+      const normalizedBase = normalize(base);
+      return (
+        normalizedAbsolute === normalizedBase || normalizedAbsolute.startsWith(normalizedBase + sep)
+      );
     })
       ? absolute
       : null;

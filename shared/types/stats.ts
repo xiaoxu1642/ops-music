@@ -16,6 +16,14 @@ export interface PlayEventInput {
   listenedMs: number;
 }
 
+/** 历史页回填统计的播放记录（不参与实际收听时长） */
+export interface HistoryPlayInput {
+  /** 曲目快照 */
+  track: Track;
+  /** 历史中的最近播放时间 unix ms */
+  playedAt: number;
+}
+
 /** 一次收藏变更事件,写入 favorite_history */
 export interface FavoriteEventInput {
   /** 完整曲目（操作当时的快照） */
@@ -42,6 +50,18 @@ export interface PlayStatsSummary {
   weekFavoriteAdds: number;
   /** 连续收听天数 */
   streakDays: number;
+}
+
+/** 播放历史口径的概览统计 */
+export interface PlayHistoryOverview {
+  /** 去重后的曲目数 */
+  trackCount: number;
+  /** 去重后的专辑数 */
+  albumCount: number;
+  /** 去重后的歌手数 */
+  artistCount: number;
+  /** 实际累计收听时长（毫秒） */
+  totalListenedMs: number;
 }
 
 /** 一首高频曲目及其播放次数 */
@@ -104,12 +124,18 @@ export interface TopArtist {
 
 /** preload 暴露的统计 API */
 export interface StatsApi {
+  /** 将历史页记录幂等回填到播放统计 */
+  importHistory: (entries: HistoryPlayInput[]) => Promise<number>;
+  /** 清除历史回填记录，保留应用内真实播放事件 */
+  clearImportedHistory: () => Promise<number>;
   /** 记录一次播放 */
   recordPlay: (event: PlayEventInput) => void;
   /** 记录一次收藏变更 */
   recordFavorite: (event: FavoriteEventInput) => void;
   /** 取播放统计汇总 */
   getStatsSummary: () => Promise<PlayStatsSummary>;
+  /** 取播放历史口径的概览统计 */
+  getPlayHistoryOverview: () => Promise<PlayHistoryOverview>;
   /** 取最常播放的曲目（按次数倒序） */
   getTopTracks: (limit: number) => Promise<TopTrack[]>;
   /** 取音乐库统计概览 */

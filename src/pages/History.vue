@@ -69,11 +69,12 @@ const syncOfficial = async (manual = false): Promise<void> => {
     if (manual) toast.info(t("history.syncLogin"));
     return;
   }
+  lastAutoSyncAt = Date.now();
   syncing.value = true;
   try {
     const entries = await fetchOfficialRecentSongs(100);
     await history.merge(entries);
-    lastAutoSyncAt = Date.now();
+    await history.syncStats();
     if (manual) toast.success(t("history.syncDone", { count: entries.length }));
   } catch (error) {
     if (manual) toast.error(t("history.syncFailed"));
@@ -91,6 +92,7 @@ const autoSync = (): void => {
 
 onMounted(async () => {
   await history.load();
+  await history.syncStats();
   autoSync();
 });
 
