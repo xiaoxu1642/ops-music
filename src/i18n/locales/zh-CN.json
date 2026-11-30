@@ -501,7 +501,12 @@
     "empty": "还没有播放记录，先去随便听点什么吧",
     "clear": "清空历史",
     "clearConfirmTitle": "清空播放历史",
-    "clearConfirmContent": "确认清空全部播放历史吗？此操作不可撤销！"
+    "clearConfirmContent": "确认清空全部播放历史吗？此操作不可撤销！",
+    "syncOfficial": "同步官方最近播放",
+    "syncLogin": "请先登录网易云账号",
+    "syncDone": "已同步 {count} 首官方最近播放",
+    "syncFailed": "同步官方最近播放失败",
+    "scrobbleSettings": "听歌打卡上报设置"
   },
   "download": {
     "title": "下载管理",
@@ -601,6 +606,7 @@
       "playbackTransition": "播放过渡",
       "audioSource": "播放音源",
       "scrobble": "听歌打卡",
+      "neteaseDailySign": "网易云签到",
       "lyricContent": "歌词内容",
       "lyricTTML": "TTML 歌词",
       "lyricExclude": "歌词排除",
@@ -1241,6 +1247,48 @@
       "description": "选择自动同步 NCM 听歌记录时使用的上报接口",
       "legacy": "原版日志接口",
       "ncbl": "NCBL 加密接口"
+    },
+    "neteaseDailySignEnabled": {
+      "label": "启用网易云签到",
+      "description": "打开应用后自动完成每日签到、云贝、乐签与奖励领取；不依赖浏览器或系统计划任务"
+    },
+    "neteaseDailySignNotify": {
+      "label": "签到通知方式",
+      "description": "未登录或需要你处理时使用的提醒方式",
+      "toast": "应用内提示",
+      "system": "系统通知",
+      "off": "关闭"
+    },
+    "neteaseDailySignCatchUp": {
+      "label": "启动时补跑",
+      "description": "错过 21:30 晚批后，下次打开应用补领云贝任务与 VIP 成长值；乐签跨日不可补"
+    },
+    "neteaseDailySignRetry": {
+      "label": "晚批窗口内重试",
+      "description": "21:30 晚批失败时按 20 / 40 / 80 分钟重排，最晚 23:50"
+    },
+    "neteaseDailySignPanel": {
+      "title": "签到状态",
+      "loggedIn": "已登录网易云",
+      "loggedOut": "未登录，请先在网易云登录",
+      "disabled": "已关闭",
+      "lastRun": "最近执行",
+      "nextMorning": "下次晨批",
+      "nextEvening": "下次晚批",
+      "runNow": "立即执行",
+      "done": "已完成",
+      "pending": "待执行",
+      "logs": "最近日志",
+      "task": {
+        "dailyTask": "每日签到",
+        "yunbeiSign": "云贝签到",
+        "yunbeiStage": "云贝连签奖励",
+        "vipSignFinal": "乐签终态",
+        "vipSign": "乐签打卡",
+        "vipSignCheck": "乐签复核",
+        "yunbeiTask": "云贝任务",
+        "vipGrowth": "VIP 成长值"
+      }
     },
     "closeAction": {
       "label": "关闭按钮行为",

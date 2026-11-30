@@ -11,17 +11,7 @@ import {
 } from "@/utils/config";
 import IconLucideArrowUpRight from "~icons/lucide/arrow-up-right";
 
-const props = defineProps<{ highlightKey?: string }>();
-
-/**
- * 与通用设置区块保持相同的入场节奏，搜索定位时取消延迟
- * @param index - 标题或内容组在页面中的动画顺序
- * @returns 入场动画的延迟和填充方式
- */
-const itemStyle = (index: number) => ({
-  animationDelay: props.highlightKey ? "0s" : `${index * 0.03}s`,
-  animationFillMode: "backwards" as const,
-});
+defineProps<{ highlightKey?: string }>();
 
 const { t } = useI18n();
 const { copy } = useCopyText();
@@ -121,10 +111,7 @@ const dependencies: Dependency[] = [
   <div class="flex flex-col gap-8">
     <!-- 关于软件 -->
     <section>
-      <h3
-        class="animate-slide-in-item flex items-center gap-2 text-lg font-semibold text-on-surface mb-3 px-1"
-        :style="itemStyle(0)"
-      >
+      <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-3 px-1">
         <span class="w-0.75 h-4 rounded-full bg-primary" />
         {{ t("settings.section.aboutApp") }}
       </h3>
@@ -132,8 +119,7 @@ const dependencies: Dependency[] = [
         variant="settings"
         :bordered="false"
         radius="xl"
-        class="animate-slide-in-item flex flex-wrap items-center gap-4"
-        :style="itemStyle(1)"
+        class="flex flex-wrap items-center gap-4"
       >
         <SLogo :size="34" />
         <div class="flex items-center gap-2 mr-auto">
@@ -152,14 +138,11 @@ const dependencies: Dependency[] = [
     </section>
     <!-- 特别致谢 -->
     <section>
-      <h3
-        class="animate-slide-in-item flex items-center gap-2 text-lg font-semibold text-on-surface mb-3 px-1"
-        :style="itemStyle(2)"
-      >
+      <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-3 px-1">
         <span class="w-0.75 h-4 rounded-full bg-primary" />
         {{ t("settings.section.specialThanks") }}
       </h3>
-      <div class="animate-slide-in-item grid grid-cols-3 gap-2.5" :style="itemStyle(3)">
+      <div class="grid grid-cols-3 gap-2.5">
         <SCard
           v-for="dep in dependencies"
           :key="dep.name"
@@ -184,10 +167,7 @@ const dependencies: Dependency[] = [
 
     <!-- 环境信息 -->
     <section>
-      <div
-        class="animate-slide-in-item flex items-center justify-between mb-3 px-1"
-        :style="itemStyle(4)"
-      >
+      <div class="flex items-center justify-between mb-3 px-1">
         <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface">
           <span class="w-0.75 h-4 rounded-full bg-primary" />
           {{ t("settings.section.envInfo") }}
@@ -200,8 +180,7 @@ const dependencies: Dependency[] = [
         variant="settings"
         :bordered="false"
         radius="xl"
-        class="animate-slide-in-item break-all select-text space-y-1.5"
-        :style="itemStyle(5)"
+        class="break-all select-text space-y-1.5"
       >
         <div
           v-for="item in envItems"

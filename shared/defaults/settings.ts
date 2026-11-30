@@ -73,6 +73,12 @@ export const defaultSystemConfig: SystemConfig = {
     agreedAgreementVersion: 1,
     neteaseScrobbleEnabled: false,
     neteaseScrobbleMode: "ncbl",
+    neteaseDailySign: {
+      enabled: true,
+      notifyMode: "toast",
+      catchUpOnLaunch: true,
+      retryInWindow: true,
+    },
   },
   windowStates: {
     main: {

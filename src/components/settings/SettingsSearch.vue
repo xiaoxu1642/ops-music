@@ -106,3 +106,9 @@ const handleBlur = () => {
     </Transition>
   </div>
 </template>
+
+<style scoped>
+:deep(input:focus-visible) {
+  outline-color: transparent;
+}
+</style>

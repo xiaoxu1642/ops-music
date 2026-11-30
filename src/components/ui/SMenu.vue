@@ -95,7 +95,7 @@ const handleSelect = (item: SMenuItem) => {
       <!-- 分类标题 -->
       <div
         v-else-if="item.type === 'group' && item.render"
-        class="overflow-hidden transition-[max-height,opacity] duration-300"
+        class="overflow-hidden transition-opacity duration-150"
         :class="collapsed ? 'max-h-0 opacity-0' : 'max-h-11 opacity-100'"
       >
         <component :is="item.render" />
@@ -111,7 +111,7 @@ const handleSelect = (item: SMenuItem) => {
         <div
           :ref="(el) => setItemEl(item.key, el)"
           :data-menu-key="item.key"
-          class="relative flex items-center rounded-lg cursor-pointer select-none overflow-hidden whitespace-nowrap transition-[background-color,color,height,padding] duration-250"
+          class="relative flex items-center rounded-lg cursor-pointer select-none overflow-hidden whitespace-nowrap transition-colors duration-150"
           :class="[
             item.showCover ? sizeClass.coverItem : sizeClass.item,
             modelValue === item.key
@@ -124,18 +124,11 @@ const handleSelect = (item: SMenuItem) => {
           <SImg
             v-if="item.showCover"
             :src="item.cover"
-            :class="[
-              sizeClass.cover,
-              'shrink-0 rounded-md object-cover transition-[width,height] duration-300',
-            ]"
+            :class="[sizeClass.cover, 'shrink-0 rounded-md object-cover']"
           />
-          <component
-            :is="item.icon"
-            v-else-if="item.icon"
-            :class="[sizeClass.icon, 'shrink-0 transition-[width,height] duration-300']"
-          />
+          <component :is="item.icon" v-else-if="item.icon" :class="[sizeClass.icon, 'shrink-0']" />
           <span
-            class="flex-1 min-w-0 truncate transition-opacity duration-300"
+            class="flex-1 min-w-0 truncate transition-opacity duration-150"
             :class="collapsed ? 'opacity-0' : 'opacity-100'"
           >
             {{ item.label }}

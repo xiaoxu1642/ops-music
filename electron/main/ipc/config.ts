@@ -50,6 +50,11 @@ const applyConfigChange = (keyPath: string, value: unknown): void => {
     case "system.taskbarThumbnailCover":
       setTaskbarThumbnailEnabled(value as boolean);
       break;
+    case "system.neteaseDailySign.enabled":
+      void import("@main/services/neteaseDailySign").then(({ setDailySignEnabled }) => {
+        setDailySignEnabled(Boolean(value));
+      });
+      break;
     case "taskbarLyric.position":
     case "taskbarLyric.autoMaxWidth":
     case "taskbarLyric.autoAdjustOccupiedSpace":
@@ -75,6 +80,7 @@ const RESET_EFFECT_PATHS: ConfigPath[] = [
   "player.audioOutputMode",
   "system.taskbarProgress",
   "system.taskbarThumbnailCover",
+  "system.neteaseDailySign.enabled",
   "taskbarLyric.position",
   "taskbarLyric.autoMaxWidth",
   "taskbarLyric.autoAdjustOccupiedSpace",

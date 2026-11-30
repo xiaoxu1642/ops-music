@@ -1,0 +1,36 @@
+{
+  "commit": "c81e271",
+  "build": "production out/",
+  "display": "240Hz",
+  "interactions": {
+    "settingsCategories": 4,
+    "scrolls": 2,
+    "durationMs": 3000
+  },
+  "frames": {
+    "count": 689,
+    "p50ms": 4.2,
+    "p95ms": 4.3,
+    "maxMs": 33.3,
+    "over16ms": 1,
+    "over50ms": 0
+  },
+  "longtasks": {
+    "count": 0,
+    "totalMs": 0,
+    "maxMs": 0
+  },
+  "layoutShift": {
+    "count": 0,
+    "cls": 0
+  },
+  "metricsDelta": {
+    "LayoutCount": 26,
+    "RecalcStyleCount": 236,
+    "LayoutDurationMs": 9.66,
+    "RecalcStyleDurationMs": 23.56,
+    "TaskDurationMs": 261.45,
+    "ScriptDurationMs": 6.45,
+    "JSHeapUsedMB": 16.4
+  }
+}

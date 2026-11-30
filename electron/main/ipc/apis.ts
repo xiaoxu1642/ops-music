@@ -42,6 +42,7 @@ const ALLOWED_APIS: Readonly<Record<ApiPlatform, ReadonlySet<string>>> = {
     "user_level",
     "user_playlist",
     "user_record",
+    "record_recent_song",
     "user_subcount",
     // 扫码登录轮询（验证码下发/手机号登录走专用通道）
     "login_qr_key",

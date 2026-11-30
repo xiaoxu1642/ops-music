@@ -18,17 +18,6 @@ const isSearchActive = ref(false);
 
 const activeCategory = computed(() => settingsSchema.find((c) => c.id === activeId.value));
 
-/** 计算每个 section 的全局起始索引 */
-const sectionStartIndices = computed(() => {
-  const indices: number[] = [];
-  let idx = 0;
-  for (const sec of activeCategory.value?.sections ?? []) {
-    indices.push(idx);
-    idx += 1 + sec.items.length;
-  }
-  return indices;
-});
-
 const onCategorySelect = (id: string) => {
   activeId.value = id;
   highlightKey.value = undefined;
@@ -105,11 +94,10 @@ onMounted(() => {
         />
         <template v-else>
           <SettingsSection
-            v-for="(sec, si) in activeCategory.sections"
+            v-for="sec in activeCategory.sections"
             :key="sec.id"
             :section="sec"
             :highlight-key="highlightKey"
-            :start-index="sectionStartIndices[si] ?? 0"
           />
         </template>
       </div>

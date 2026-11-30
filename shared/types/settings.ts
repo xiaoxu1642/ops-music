@@ -177,6 +177,21 @@ export interface WindowStates {
 /** NCM 听歌打卡上报方式 */
 export type NeteaseScrobbleMode = "legacy" | "ncbl";
 
+/** 网易云每日签到的通知方式 */
+export type NeteaseDailySignNotifyMode = "toast" | "system" | "off";
+
+/** 网易云每日签到配置 */
+export interface NeteaseDailySignSettings {
+  /** 总开关 */
+  enabled: boolean;
+  /** 通知方式 */
+  notifyMode: NeteaseDailySignNotifyMode;
+  /** 错过晚批后，下次打开应用补跑领取类任务 */
+  catchUpOnLaunch: boolean;
+  /** 晚批失败时在窗口内重排 */
+  retryInWindow: boolean;
+}
+
 /** 后端配置汇总 */
 export interface SystemConfig {
   /** 播放器配置 */
@@ -213,6 +228,8 @@ export interface SystemConfig {
     neteaseScrobbleEnabled: boolean;
     /** 听歌打卡上报方式 */
     neteaseScrobbleMode: NeteaseScrobbleMode;
+    /** 网易云每日签到 */
+    neteaseDailySign: NeteaseDailySignSettings;
   };
   /** 窗口几何状态（运行时自动记录，非用户主动配置） */
   windowStates: WindowStates;

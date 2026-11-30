@@ -4,6 +4,7 @@ import { normalizeLifecyclePayload, shouldMountFullUi } from "./rendererMode";
 import { canApplyInitialLifecycle } from "./lifecycleRace";
 import { createPinia, setActivePinia, type Pinia } from "pinia";
 import persistedstate from "pinia-plugin-persistedstate";
+import { toast } from "@/composables/useToast";
 
 const pinia: Pinia = createPinia();
 pinia.use(persistedstate);
@@ -63,6 +64,11 @@ const mountUi = async (): Promise<() => void> => {
     splashMinElapsed,
     Promise.race([painted, new Promise<void>((resolve) => setTimeout(resolve, 300))]),
   ]);
+  const unsubscribeDailySign = window.api.dailySign?.onNotice((notice) => {
+    if (notice.level === "error") toast.error(notice.message);
+    else if (notice.level === "warn") toast.warning(notice.message);
+    else toast.info(notice.message);
+  });
   const splash = document.getElementById("app-loading");
   if (splash) {
     splash.classList.add("hidden");
@@ -76,7 +82,10 @@ const mountUi = async (): Promise<() => void> => {
     .then(() => hotkeyManagerModule.installHotkeyManager())
     .catch((error: unknown) => console.error("[hotkey] init failed", error));
 
-  return () => app.unmount();
+  return () => {
+    unsubscribeDailySign?.();
+    app.unmount();
+  };
 };
 
 /** 启动播放运行时，并按需挂载完整 UI */

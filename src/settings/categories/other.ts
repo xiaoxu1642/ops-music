@@ -1,11 +1,78 @@
 import type { SettingCategory } from "@/types/settings-schema";
 import SkipKeywordsConfig from "@/components/settings/custom/SkipKeywordsConfig.vue";
+import NeteaseDailySignPanel from "@/components/settings/custom/NeteaseDailySignPanel.vue";
 import IconLucideSettings from "~icons/lucide/settings";
 
 const otherCategory: SettingCategory = {
   id: "other",
   icon: IconLucideSettings,
   sections: [
+    {
+      id: "neteaseDailySign",
+      tag: { text: "Beta" },
+      items: [
+        {
+          key: "neteaseDailySignEnabled",
+          type: "switch",
+          binding: { store: "settings", path: "system.neteaseDailySign.enabled" },
+          defaultValue: true,
+        },
+        {
+          key: "neteaseDailySignNotify",
+          type: "select",
+          binding: { store: "settings", path: "system.neteaseDailySign.notifyMode" },
+          options: [
+            { value: "toast", labelKey: "settings.neteaseDailySignNotify.toast" },
+            { value: "system", labelKey: "settings.neteaseDailySignNotify.system" },
+            { value: "off", labelKey: "settings.neteaseDailySignNotify.off" },
+          ],
+          defaultValue: "toast",
+        },
+        {
+          key: "neteaseDailySignCatchUp",
+          type: "switch",
+          binding: { store: "settings", path: "system.neteaseDailySign.catchUpOnLaunch" },
+          defaultValue: true,
+        },
+        {
+          key: "neteaseDailySignRetry",
+          type: "switch",
+          binding: { store: "settings", path: "system.neteaseDailySign.retryInWindow" },
+          defaultValue: true,
+        },
+        {
+          key: "neteaseDailySignPanel",
+          type: "custom",
+          component: NeteaseDailySignPanel,
+          fullWidth: true,
+          searchable: false,
+        },
+      ],
+    },
+    {
+      id: "scrobble",
+      tag: { text: "Beta" },
+      items: [
+        {
+          key: "neteaseScrobbleEnabled",
+          type: "switch",
+          binding: { store: "settings", path: "system.system.neteaseScrobbleEnabled" },
+          defaultValue: false,
+          children: [
+            {
+              key: "neteaseScrobbleMode",
+              type: "select",
+              binding: { store: "settings", path: "system.system.neteaseScrobbleMode" },
+              options: [
+                { value: "legacy", labelKey: "settings.neteaseScrobbleMode.legacy" },
+                { value: "ncbl", labelKey: "settings.neteaseScrobbleMode.ncbl" },
+              ],
+              defaultValue: "ncbl",
+            },
+          ],
+        },
+      ],
+    },
     {
       id: "preset",
       items: [

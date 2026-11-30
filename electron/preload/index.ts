@@ -21,6 +21,7 @@ import type {
 import type { CjkTransformMode } from "@shared/types/opencc";
 import type { MusicCommentQuery } from "@shared/types/comment";
 import type { LyricChangeNotice } from "@shared/types/nowPlaying";
+import type { DailySignNotice, DailySignState } from "@shared/types/dailySign";
 
 /** 订阅主进程推送的事件；先清理遗留监听，避免 HMR 重载叠加 */
 const subscribe = <T>(channel: string, callback: (data: T) => void): (() => void) => {
@@ -340,6 +341,13 @@ const api = {
     // 手动写入 cookie 登录
     setCookie: (platform: string, cookie: string) =>
       ipcRenderer.invoke("apis:setCookie", platform, cookie),
+  },
+  dailySign: {
+    getState: () => ipcRenderer.invoke("dailySign:getState"),
+    runNow: () => ipcRenderer.invoke("dailySign:runNow"),
+    onState: (callback: (state: DailySignState) => void) => subscribe("dailySign:state", callback),
+    onNotice: (callback: (notice: DailySignNotice) => void) =>
+      subscribe("dailySign:notice", callback),
   },
   lyrics: {
     // 按 id 直取某平台歌词

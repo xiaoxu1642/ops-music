@@ -29,6 +29,7 @@ import user_follows from "./user_follows";
 import user_level from "./user_level";
 import user_playlist from "./user_playlist";
 import user_record from "./user_record";
+import record_recent_song from "./record_recent_song";
 import user_subcount from "./user_subcount";
 
 // 搜索
@@ -61,6 +62,7 @@ import personal_fm from "./personal_fm";
 import fm_trash from "./fm_trash";
 import scrobble from "./scrobble";
 import scrobble_v1 from "./scrobble_v1";
+import daily_sign from "./daily_sign";
 
 // 每日推荐 / 发现
 import recommend_songs from "./recommend_songs";
@@ -117,6 +119,7 @@ export const modules: Record<string, NeteaseModule> = {
   user_level,
   user_playlist,
   user_record,
+  record_recent_song,
   user_subcount,
 
   cloudsearch,
@@ -147,6 +150,7 @@ export const modules: Record<string, NeteaseModule> = {
   fm_trash,
   scrobble,
   scrobble_v1,
+  daily_sign,
 
   recommend_songs,
   personalized,

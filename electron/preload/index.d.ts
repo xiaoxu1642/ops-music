@@ -13,6 +13,7 @@ import { StatsApi } from "@shared/types/stats";
 import { PlaylistApi } from "@shared/types/playlist";
 import { OpenccApi } from "@shared/types/opencc";
 import { CommentsApi } from "@shared/types/comment";
+import { DailySignApi } from "@shared/types/dailySign";
 
 declare global {
   interface Window {
@@ -47,6 +48,7 @@ declare global {
       taskbarLyric: TaskbarLyricApi;
       nowPlaying: NowPlayingApi;
       apis: ApisApi;
+      dailySign: DailySignApi;
       lyrics: LyricsApi;
       opencc: OpenccApi;
       comments: CommentsApi;

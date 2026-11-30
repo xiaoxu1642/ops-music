@@ -3,13 +3,24 @@ defineOptions({ name: "History" });
 
 import type { PlaybackContext } from "@shared/types/player";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
+import { fetchOfficialRecentSongs } from "@/apis/history/netease";
+import { toast } from "@/composables/useToast";
 import { useHistoryStore } from "@/stores/history";
+import { useUserStore } from "@/stores/user";
 import SongList from "@/components/list/SongList.vue";
 import * as player from "@/core/player";
 import IconLucideTrash2 from "~icons/lucide/trash-2";
+import IconLucideSettings from "~icons/lucide/settings";
+import IconLucideRefreshCw from "~icons/lucide/refresh-cw";
 
 const { t } = useI18n();
 const history = useHistoryStore();
+const user = useUserStore();
+const syncing = ref(false);
+
+/** 自动同步节流：同一页面实例 5 分钟内只自动拉一次 */
+const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000;
+let lastAutoSyncAt = 0;
 
 const playbackContext = computed<PlaybackContext>(() => ({
   originId: "history",
@@ -33,10 +44,18 @@ const moreMenuItems = computed<DropdownMenuItem[]>(() => [
     label: t("history.clear"),
     icon: markRaw(IconLucideTrash2),
   },
+  {
+    key: "scrobbleSettings",
+    label: t("history.scrobbleSettings"),
+    icon: markRaw(IconLucideSettings),
+  },
 ]);
 
 const handleMoreMenu = (key: string): void => {
   if (key === "clear") clearConfirmOpen.value = true;
+  if (key === "scrobbleSettings") {
+    void window.api.system.openSettings("other", "neteaseScrobbleEnabled");
+  }
 };
 
 const handleClear = (): void => {
@@ -44,9 +63,38 @@ const handleClear = (): void => {
   clearConfirmOpen.value = false;
 };
 
-onMounted(() => {
-  history.load();
+const syncOfficial = async (manual = false): Promise<void> => {
+  if (syncing.value) return;
+  if (!user.isLoggedIn) {
+    if (manual) toast.info(t("history.syncLogin"));
+    return;
+  }
+  syncing.value = true;
+  try {
+    const entries = await fetchOfficialRecentSongs(100);
+    await history.merge(entries);
+    lastAutoSyncAt = Date.now();
+    if (manual) toast.success(t("history.syncDone", { count: entries.length }));
+  } catch (error) {
+    if (manual) toast.error(t("history.syncFailed"));
+    console.warn("[History] sync official recent songs failed:", error);
+  } finally {
+    syncing.value = false;
+  }
+};
+
+const autoSync = (): void => {
+  if (user.isLoggedIn && Date.now() - lastAutoSyncAt > AUTO_SYNC_INTERVAL_MS) {
+    void syncOfficial();
+  }
+};
+
+onMounted(async () => {
+  await history.load();
+  autoSync();
 });
+
+onActivated(autoSync);
 </script>
 
 <template>
@@ -78,6 +126,18 @@ onMounted(() => {
               <IconLucidePlay />
             </template>
             {{ t("common.playAll") }}
+          </SButton>
+          <SButton
+            variant="secondary"
+            round
+            :loading="syncing"
+            :disabled="syncing"
+            @click="syncOfficial(true)"
+          >
+            <template #icon>
+              <IconLucideRefreshCw />
+            </template>
+            {{ t("history.syncOfficial") }}
           </SButton>
           <SDropdownMenu :items="moreMenuItems" align="start" @select="handleMoreMenu">
             <template #trigger>

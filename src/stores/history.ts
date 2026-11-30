@@ -1,21 +1,12 @@
 import localforage from "localforage";
 import type { Track } from "@shared/types/player";
+import { historyKeyOf, mergeHistoryEntries, type HistoryEntry } from "@/utils/historyMerge";
 
 const db = localforage.createInstance({ name: "splayer", storeName: "history" });
 const HISTORY_KEY = "entries";
 
 /** 历史条数上限，超出按时间倒序裁掉尾部 */
 const MAX_HISTORY = 500;
-
-/** 单条播放历史 */
-export interface HistoryEntry {
-  track: Track;
-  /** 最近一次播放时间（unix ms） */
-  playedAt: number;
-}
-
-/** 同源同 id 视为同一首 */
-const keyOf = (track: Track): string => `${track.source}:${track.id}`;
 
 export const useHistoryStore = defineStore("history", () => {
   /** 倒序：最近播放在前 */
@@ -48,9 +39,22 @@ export const useHistoryStore = defineStore("history", () => {
   const record = async (track: Track): Promise<void> => {
     if (!track?.id) return;
     await load();
-    const key = keyOf(track);
-    const filtered = entries.value.filter((item) => keyOf(item.track) !== key);
-    entries.value = [{ track, playedAt: Date.now() }, ...filtered].slice(0, MAX_HISTORY);
+    entries.value = mergeHistoryEntries(
+      entries.value,
+      [{ track, playedAt: Date.now(), origin: "local" }],
+      MAX_HISTORY,
+    );
+    persist();
+  };
+
+  /**
+   * 合并外部历史（例如官方最近播放）
+   * @param incoming - 待合并条目
+   */
+  const merge = async (incoming: HistoryEntry[]): Promise<void> => {
+    if (incoming.length === 0) return;
+    await load();
+    entries.value = mergeHistoryEntries(entries.value, incoming, MAX_HISTORY);
     persist();
   };
 
@@ -59,8 +63,8 @@ export const useHistoryStore = defineStore("history", () => {
    * @param track 要删除的曲目
    */
   const remove = (track: Track): void => {
-    const key = keyOf(track);
-    const next = entries.value.filter((entry) => keyOf(entry.track) !== key);
+    const key = historyKeyOf(track);
+    const next = entries.value.filter((entry) => historyKeyOf(entry.track) !== key);
     if (next.length === entries.value.length) return;
     entries.value = next;
     persist();
@@ -80,6 +84,7 @@ export const useHistoryStore = defineStore("history", () => {
     tracks,
     load,
     record,
+    merge,
     remove,
     clear,
   };

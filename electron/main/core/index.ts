@@ -8,6 +8,7 @@ import {
   getTaskbarLyricWindow,
 } from "@main/window";
 import { registerIpcHandlers } from "@main/ipc";
+import { initNeteaseDailySign } from "@main/services/neteaseDailySign";
 import { shutdown as shutdownMedia } from "@main/services/media";
 import { initGlobalHotkey } from "@main/services/globalHotkey";
 import { initDatabase, closeDatabase } from "@main/database";
@@ -139,6 +140,8 @@ export const initApp = (): void => {
     // 初始化数据库
     initDatabase();
     logStartupStage("数据库初始化");
+    // 网易云每日签到：跟随应用启动，不依赖浏览器或系统计划任务
+    initNeteaseDailySign();
     // 启动歌曲缓存
     void initSongCache();
     // 启动下载服务

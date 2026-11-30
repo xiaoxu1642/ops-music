@@ -16,9 +16,9 @@ export default defineConfig({
     animation: {
       keyframes: {
         "popover-in":
-          "{ from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: translateY(0) } }",
+          "{ from { opacity: 0; transform: translateY(6px) scale(0.97) } to { opacity: 1; transform: translateY(0) scale(1) } }",
         "popover-out":
-          "{ from { opacity: 1; transform: translateY(0) } to { opacity: 0; transform: translateY(6px) } }",
+          "{ from { opacity: 1; transform: translateY(0) scale(1) } to { opacity: 0; transform: translateY(6px) scale(0.97) } }",
         "overlay-in": "{ from { opacity: 0 } to { opacity: 1 } }",
         "overlay-out": "{ from { opacity: 1 } to { opacity: 0 } }",
         "dialog-in":
@@ -34,9 +34,9 @@ export default defineConfig({
         "panel-out":
           "{ from { opacity: 1; transform: scale(1) } to { opacity: 0; transform: scale(0.97) } }",
         "select-in":
-          "{ from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: translateY(0) } }",
+          "{ from { opacity: 0; transform: translateY(-4px) scale(0.97) } to { opacity: 1; transform: translateY(0) scale(1) } }",
         "select-out":
-          "{ from { opacity: 1; transform: translateY(0) } to { opacity: 0; transform: translateY(-4px) } }",
+          "{ from { opacity: 1; transform: translateY(0) scale(1) } to { opacity: 0; transform: translateY(-4px) scale(0.97) } }",
         "slide-in-item":
           "{ from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }",
         "fade-in": "{ from { opacity: 0 } to { opacity: 1 } }",
@@ -52,8 +52,8 @@ export default defineConfig({
           "{ from { transform: translateX(0) } to { transform: translateX(-100%) } }",
       },
       durations: {
-        "popover-in": "200ms",
-        "popover-out": "150ms",
+        "popover-in": "180ms",
+        "popover-out": "120ms",
         "overlay-in": "200ms",
         "overlay-out": "150ms",
         "dialog-in": "200ms",
@@ -73,8 +73,8 @@ export default defineConfig({
         "drawer-out-left": "200ms",
       },
       timingFns: {
-        "popover-in": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "popover-out": "ease-in",
+        "popover-in": "var(--ease-out)",
+        "popover-out": "var(--ease-out)",
         "overlay-in": "ease-out",
         "overlay-out": "ease-in",
         "dialog-in": "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -83,15 +83,15 @@ export default defineConfig({
         "dialog-out-top": "ease-in",
         "panel-in": "cubic-bezier(0.16, 1, 0.3, 1)",
         "panel-out": "ease-in",
-        "select-in": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "select-out": "ease-in",
+        "select-in": "var(--ease-out)",
+        "select-out": "var(--ease-out)",
         "fade-in": "ease-out",
         "slide-in-item": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
         "highlight-pulse": "ease-in-out",
         "drawer-in-right": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "drawer-out-right": "ease-in",
+        "drawer-out-right": "var(--ease-out)",
         "drawer-in-left": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "drawer-out-left": "ease-in",
+        "drawer-out-left": "var(--ease-out)",
       },
     },
     colors: {

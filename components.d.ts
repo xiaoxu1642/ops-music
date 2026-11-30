@@ -141,6 +141,7 @@ declare module 'vue' {
     NavSearch: typeof import('./src/components/layout/NavSearch.vue')['default']
     NavSearchInput: typeof import('./src/components/layout/NavSearchInput.vue')['default']
     NavUser: typeof import('./src/components/layout/NavUser.vue')['default']
+    NeteaseDailySignPanel: typeof import('./src/components/settings/custom/NeteaseDailySignPanel.vue')['default']
     NumberFieldDecrement: typeof import('reka-ui')['NumberFieldDecrement']
     NumberFieldIncrement: typeof import('reka-ui')['NumberFieldIncrement']
     NumberFieldInput: typeof import('reka-ui')['NumberFieldInput']

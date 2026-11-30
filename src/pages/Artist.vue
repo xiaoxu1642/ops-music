@@ -218,36 +218,28 @@ const albumItems = computed<CoverItem[]>(() => {
   <div class="flex flex-col h-full">
     <!-- 头部信息 -->
     <div v-if="artist" class="shrink-0 px-5 pb-2">
-      <div
-        class="flex mt-2 transition-[gap,margin] duration-300"
-        :class="collapsed ? 'gap-3 mb-3' : 'gap-5 mb-4'"
-      >
+      <div class="flex mt-2" :class="collapsed ? 'gap-3 mb-3' : 'gap-5 mb-4'">
         <!-- 头像 -->
         <SImg
           :src="artist.avatar ?? fallbackTrackCover"
           :fallback="artistFallback"
           :alt="artist.name"
-          class="shrink-0 rounded-full transition-[width,height] duration-300"
+          class="shrink-0 rounded-full"
           :class="collapsed ? 'size-20' : 'size-40'"
         />
         <!-- 信息 -->
         <div class="flex-1 flex flex-col min-w-0 py-1">
-          <div
-            class="flex flex-col transition-[gap] duration-300"
-            :class="collapsed ? 'gap-0.5' : 'gap-2'"
-          >
+          <div class="flex flex-col" :class="collapsed ? 'gap-0.5' : 'gap-2'">
             <h1
-              class="font-bold text-on-surface truncate lh-normal transition-[font-size,line-height] duration-300"
+              class="font-bold text-on-surface truncate lh-normal"
               :class="collapsed ? 'text-xl' : 'text-3xl'"
             >
               {{ artist.name }}
             </h1>
-            <div
-              class="grid transition-[grid-template-rows,opacity] duration-300"
-              :class="collapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'"
-            >
+            <div class="grid" :class="collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'">
               <div
-                class="overflow-hidden flex items-center gap-3 text-sm leading-none text-on-surface-variant/50"
+                class="overflow-hidden flex items-center gap-3 text-sm leading-none text-on-surface-variant/50 transition-opacity duration-150"
+                :class="collapsed ? 'opacity-0' : 'opacity-100'"
               >
                 <span class="flex items-center gap-1">
                   <IconLucideListMusic class="shrink-0" />

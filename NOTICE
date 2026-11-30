@@ -1,0 +1,5 @@
+本项目的网易云每日签到任务协议参考并改写自 NetEaseMusicActivator：
+https://github.com/xiaoxu1642/NetEaseMusicActivator
+
+NetEaseMusicActivator 以 GPL-3.0 授权；本项目中对应的任务协议实现沿用其
+GPL-3.0 授权，并与本项目 AGPL-3.0 组合分发。原始项目的版权与许可声明见其仓库。

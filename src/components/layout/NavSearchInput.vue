@@ -131,3 +131,9 @@ const onMenuSelect = async (key: string): Promise<void> => {
     </SInput>
   </SContextMenu>
 </template>
+
+<style scoped>
+:deep(input:focus-visible) {
+  outline-color: transparent;
+}
+</style>

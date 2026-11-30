@@ -43,8 +43,8 @@ watch(
 <style scoped>
 .s-icon-swap {
   transition:
-    opacity 0.3s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+    opacity 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
 .s-icon-swap-hidden {

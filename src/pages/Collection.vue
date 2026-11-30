@@ -243,26 +243,20 @@ onBeforeUnmount(() => {
   <div class="flex flex-col h-full">
     <!-- 头部信息 -->
     <div v-if="collection" class="shrink-0 px-5 pb-2">
-      <div
-        class="flex mt-2 transition-[gap,margin] duration-300"
-        :class="collapsed ? 'gap-3' : 'gap-5'"
-      >
+      <div class="flex mt-2" :class="collapsed ? 'gap-3' : 'gap-5'">
         <!-- 封面 -->
         <SImg
           :src="collection.cover"
           :alt="collection.title"
-          class="rounded-xl shrink-0 transition-[width,height] duration-300"
+          class="rounded-xl shrink-0"
           :class="collapsed ? 'size-20' : 'size-40'"
         />
         <!-- 信息 -->
         <div class="flex-1 flex flex-col min-w-0">
-          <div
-            class="flex flex-col transition-[gap] duration-300"
-            :class="collapsed ? 'gap-0.5' : 'gap-2'"
-          >
+          <div class="flex flex-col" :class="collapsed ? 'gap-0.5' : 'gap-2'">
             <div class="flex min-w-0 items-center gap-3">
               <h1
-                class="min-w-0 flex-1 font-bold text-on-surface truncate lh-normal transition-[font-size,line-height] duration-300"
+                class="min-w-0 flex-1 font-bold text-on-surface truncate lh-normal"
                 :class="collapsed ? 'text-xl' : 'text-3xl'"
               >
                 {{ collection.title }}
@@ -289,11 +283,11 @@ onBeforeUnmount(() => {
                 </STooltip>
               </div>
             </div>
-            <div
-              class="grid transition-[grid-template-rows,opacity] duration-300"
-              :class="collapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'"
-            >
-              <div class="overflow-hidden flex flex-col gap-2">
+            <div class="grid" :class="collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'">
+              <div
+                class="overflow-hidden flex flex-col gap-2 transition-opacity duration-150"
+                :class="collapsed ? 'opacity-0' : 'opacity-100'"
+              >
                 <!-- 简介 -->
                 <SButton
                   v-if="collection.description"

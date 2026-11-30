@@ -39,6 +39,8 @@ img {
 /* 应用主背景 */
 :root {
   --s-app-bg: rgb(var(--s-surface));
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @property --s-hue {
@@ -234,5 +236,27 @@ body {
   .route-materialize-leave-to {
     filter: none;
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, background-color, border-color, color, box-shadow !important;
+    transition-duration: 150ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* 状态指示不是装饰：保留加载旋转与搜索定位脉冲 */
+  .animate-spin {
+    animation-duration: 1.2s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .animate-highlight-pulse {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: 2 !important;
   }
 }
