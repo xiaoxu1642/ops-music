@@ -48,6 +48,7 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
   let anchorPerf = 0;
   let anchorInitialized = false;
   let rafId: number | null = null;
+  let unmounted = false;
   /** 当前曲目歌词偏移（ms，正值为歌词提前） */
   let lyricOffsetMs = 0;
   /** 当前播放速度倍率，插值时把墙钟时长换算到源时间 */
@@ -109,12 +110,13 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
   };
 
   const tick = (): void => {
+    if (unmounted) return;
     syncOnce();
     rafId = playing.value ? requestAnimationFrame(tick) : null;
   };
 
   const kickTick = (): void => {
-    if (rafId !== null) return;
+    if (unmounted || rafId !== null) return;
     rafId = requestAnimationFrame(tick);
   };
 
@@ -139,16 +141,19 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
       do {
         lyricRefreshPending = false;
         const snap = await window.api.nowPlaying.requestSnapshot();
+        if (unmounted) return;
         applySnapshot(snap);
         kickTick();
       } while (lyricRefreshPending);
     } catch (error) {
       console.error(`[${logTag}] requestSnapshot on lyric-change failed`, error);
       // 失败期间又收到通知时补拉一次，仍失败则留给下次通知
-      if (lyricRefreshPending) {
+      if (lyricRefreshPending && !unmounted) {
         lyricRefreshPending = false;
         try {
-          applySnapshot(await window.api.nowPlaying.requestSnapshot());
+          const snap = await window.api.nowPlaying.requestSnapshot();
+          if (unmounted) return;
+          applySnapshot(snap);
           kickTick();
         } catch (retryError) {
           console.error(`[${logTag}] requestSnapshot retry failed`, retryError);
@@ -162,10 +167,14 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
   onMounted(async () => {
     try {
       const snap = await window.api.nowPlaying.requestSnapshot();
+      if (unmounted) return;
       applySnapshot(snap);
     } catch (error) {
       console.error(`[${logTag}] requestSnapshot failed`, error);
     }
+
+    // 请求（含失败分支）返回期间组件可能已卸载，此时不能再注册订阅
+    if (unmounted) return;
 
     unsubscribers.push(
       window.api.nowPlaying.onLyricChange(() => {
@@ -187,6 +196,7 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
   });
 
   onBeforeUnmount(() => {
+    unmounted = true;
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;

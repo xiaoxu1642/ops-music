@@ -3,7 +3,7 @@
  *
  * 主进程在 catch 时根据调用上下文确定错误码返回给前端，
  * 前端通过 `handleError()` 查 i18n 翻译后 toast 提示。
- * 错误码同时作为 i18n 的 key（`errors.{code}`）。
+ * 除静默码外，错误码同时作为 i18n 的 key（`errors.{code}`）。
  */
 export enum ErrorCode {
   // 设备相关

@@ -48,14 +48,17 @@ let lastReportedWidth = 0;
 /** 给字体亚像素取整和逐字渐变预留空间，避免临界宽度误触发滚动 */
 const LYRIC_WIDTH_GUARD = 8;
 
+/** 副行字号倍率在 CSS 变量 --tbl-secondary-scale 中定义，此处仅作样式未就绪时的兜底 */
+const SECONDARY_SCALE_FALLBACK = 0.82;
+
 /** 按歌词行动画结束后的字号换算文字宽度，避免副行升为主行时低估空间 */
-const measureTargetTextWidth = (element: HTMLElement): number => {
+const measureTargetTextWidth = (element: HTMLElement, secondaryScale: number): number => {
   const line = element.closest<HTMLElement>(".lyric-line");
   if (!line) return element.scrollWidth;
 
   const currentFontSize = Number.parseFloat(getComputedStyle(line).fontSize);
   const targetFontSize =
-    line.dataset.role === "secondary" ? config.fontSize * 0.82 : config.fontSize;
+    line.dataset.role === "secondary" ? config.fontSize * secondaryScale : config.fontSize;
   if (!Number.isFinite(currentFontSize) || currentFontSize <= 0) return element.scrollWidth;
   return element.scrollWidth * (targetFontSize / currentFontSize);
 };
@@ -96,7 +99,16 @@ const reportContentWidth = (): void => {
     ? Number.parseFloat(lyricStyle.marginLeft) + Number.parseFloat(lyricStyle.marginRight)
     : 0;
   const textElements = wrapper.querySelectorAll<HTMLElement>(".lyric-line .scroll-content");
-  const naturalTextWidth = Math.max(0, ...Array.from(textElements, measureTargetTextWidth));
+  const container = wrapper.querySelector<HTMLElement>(".container");
+  const scaleValue = container
+    ? Number.parseFloat(getComputedStyle(container).getPropertyValue("--tbl-secondary-scale"))
+    : Number.NaN;
+  const secondaryScale =
+    Number.isFinite(scaleValue) && scaleValue > 0 ? scaleValue : SECONDARY_SCALE_FALLBACK;
+  const naturalTextWidth = Math.max(
+    0,
+    ...Array.from(textElements, (element) => measureTargetTextWidth(element, secondaryScale)),
+  );
   const fixedWidth = horizontalPadding + coverWidth + lyricMargins;
   const availableTextWidth = Math.max(0, maxLayoutWidth.value - fixedWidth);
   const preferredTextWidth = naturalTextWidth + LYRIC_WIDTH_GUARD;
@@ -316,6 +328,7 @@ onBeforeUnmount(() => {
 }
 .container {
   /* 深色主题 */
+  --tbl-secondary-scale: 0.82;
   --tbl-text-primary: #ffffff;
   --tbl-text-secondary: rgba(255, 255, 255, 0.5);
   --tbl-hover-bg: rgba(255, 255, 255, 0.12);
@@ -453,7 +466,7 @@ onBeforeUnmount(() => {
   color: var(--tbl-text-primary);
 }
 .lyric-line[data-role="secondary"] {
-  font-size: calc(var(--tbl-font-size) * 0.82);
+  font-size: calc(var(--tbl-font-size) * var(--tbl-secondary-scale));
   color: var(--tbl-text-secondary);
 }
 

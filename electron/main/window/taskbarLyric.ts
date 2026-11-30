@@ -302,6 +302,7 @@ const applyContentShape = (): void => {
     ),
   );
   if (shapeWidth >= region.maxWidth) {
+    appliedContentShape = null;
     win.setShape([]);
     return;
   }

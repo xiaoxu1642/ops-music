@@ -14,7 +14,7 @@ applyTo: "**"
 - 类型与实现不一致（如 preload API 类型声明与实际 resolve 值不匹配）
 - 主进程资源生命周期：窗口 `closed` 事件之外的重复清理会引发双 `stop()` / 双 broadcast
 - 硬编码值掩盖用户设置：检查配置项是否真的生效到底层模块
-- 原生模块 COM 生命周期（`CoInitializeEx` 的返回值必须判断，`CoUninitialize` 只在真正初始化成功时调用；参考 `native/taskbar-lyric/src/uia.rs` 的 `should_uninitialize` 模式）
+- 原生模块 COM 生命周期（`CoInitializeEx` 的返回值必须判断，`CoUninitialize` 只在真正初始化成功时调用；参考 `native/taskbar-lyric/src/utils.rs:123-159` 的 `ComApartmentGuard::try_init` 与 `should_uninitialize` 的 `CoUninitialize` 配对模式）
 - 锁的持有时长：回调执行前应先 clone `Arc` 放开 `Mutex`，避免阻塞其它访问与重入死锁
 - 渲染端持久化：`TrackDetail` / 大歌词字符串不应进 sessionStorage
 - 不同进程对 `@shared/*` 类型的使用是否一致
@@ -33,4 +33,4 @@ applyTo: "**"
 
 - 直接指出问题所在文件 / 行号 / 变量名，配可执行的修法
 - 区分「必修」「建议」「风格」，便于作者决定优先级
-- 若和项目现有模式有冲突，**先查 `CLAUDE.md` 和 `.github/copilot-instructions.md`** 确认约定再提
+- 若和项目现有模式有冲突，**先查 `AGENTS.md` 和 `.github/copilot-instructions.md`** 确认约定再提

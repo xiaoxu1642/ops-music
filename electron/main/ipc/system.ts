@@ -1,7 +1,7 @@
 import { app, ipcMain, shell } from "electron";
 import { systemLog } from "@main/utils/logger";
 import { getMainWindow, focusMainWindow } from "@main/window";
-import { fetchBytes } from "@main/utils/fetchBytes";
+import { fetchBytes, FETCH_BYTES_TIMEOUT_MS } from "@main/utils/fetchBytes";
 import { logsDir } from "@main/utils/paths";
 import { store } from "@main/store";
 import { consumePendingAudioFiles } from "@main/services/externalFile";
@@ -45,7 +45,10 @@ export const registerSystemIpc = (): void => {
     if (typeof url !== "string" || !/^https?:\/\//i.test(url)) {
       return { success: false, error: "无效的 URL" };
     }
-    const buf = await fetchBytes(url, { requireImage: true });
+    const buf = await fetchBytes(url, {
+      requireImage: true,
+      timeoutMs: FETCH_BYTES_TIMEOUT_MS,
+    });
     if (!buf) {
       systemLog.warn(`fetchRemoteBytes 拉取失败: ${url}`);
       return { success: false, error: "拉取远端图片失败" };

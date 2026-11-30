@@ -9,6 +9,8 @@
 
 use std::cell::RefCell;
 use std::ffi::c_void;
+use std::sync::OnceLock;
+use std::thread::ThreadId;
 
 use napi::bindgen_prelude::Buffer;
 use napi_derive::napi;
@@ -38,6 +40,23 @@ struct CoverData {
     bgra: Vec<u8>,
     width: i32,
     height: i32,
+}
+
+/// 首次调用绑定线程；后续跨线程调用返回 false 并留日志，避免 thread_local 静默失效
+static OWNER_THREAD: OnceLock<ThreadId> = OnceLock::new();
+
+/// 校验当前线程是否为首次绑定的 owner，跨线程返回 false
+fn is_owner_thread(owner: &OnceLock<ThreadId>) -> bool {
+    let current = std::thread::current().id();
+    let bound = owner.get_or_init(|| current);
+    if *bound == current {
+        return true;
+    }
+    eprintln!(
+        "taskbar-thumbnail: 跨线程调用被拒绝（owner={:?}, current={:?}）",
+        bound, current
+    );
+    false
 }
 
 thread_local! {
@@ -198,6 +217,9 @@ unsafe fn set_dwm_flag(
 /// 开启自定义缩略图：设置 DWM 属性并子类化窗口
 #[napi]
 pub fn enable(hwnd_ptr: f64) -> bool {
+    if !is_owner_thread(&OWNER_THREAD) {
+        return false;
+    }
     let Some(hwnd) = hwnd_from_ptr(hwnd_ptr) else {
         return false;
     };
@@ -207,6 +229,9 @@ pub fn enable(hwnd_ptr: f64) -> bool {
         let ok = SetWindowSubclass(hwnd, Some(subclass_proc), SUBCLASS_ID, 0).as_bool();
         if ok {
             TARGET_HWND.with(|cell| *cell.borrow_mut() = Some(hwnd));
+        } else {
+            set_dwm_flag(hwnd, DWMWA_FORCE_ICONIC_REPRESENTATION, false);
+            set_dwm_flag(hwnd, DWMWA_HAS_ICONIC_BITMAP, false);
         }
         ok
     }
@@ -215,6 +240,9 @@ pub fn enable(hwnd_ptr: f64) -> bool {
 /// 撤销自定义缩略图：关掉 DWM 属性、移除子类，恢复系统默认的实时窗口预览
 #[napi]
 pub fn disable() {
+    if !is_owner_thread(&OWNER_THREAD) {
+        return;
+    }
     TARGET_HWND.with(|cell| {
         if let Some(hwnd) = cell.borrow_mut().take() {
             unsafe {
@@ -240,6 +268,9 @@ fn expected_bgra_len(width: i32, height: i32) -> Option<usize> {
 /// 更新封面（BGRA、顶向下、不透明），并让 DWM 失效以重新拉取
 #[napi]
 pub fn set_cover(bgra: Buffer, width: i32, height: i32) {
+    if !is_owner_thread(&OWNER_THREAD) {
+        return;
+    }
     if expected_bgra_len(width, height) != Some(bgra.len()) {
         return;
     }
@@ -265,6 +296,20 @@ fn invalidate() {
 #[cfg(test)]
 mod tests {
     use super::expected_bgra_len;
+    use super::is_owner_thread;
+    use std::sync::OnceLock;
+
+    #[test]
+    fn rejects_calls_from_other_threads() {
+        let owner = OnceLock::new();
+        assert!(is_owner_thread(&owner));
+        assert!(is_owner_thread(&owner));
+        std::thread::scope(|scope| {
+            let other = scope.spawn(|| is_owner_thread(&owner));
+            assert!(!other.join().unwrap());
+        });
+        assert!(is_owner_thread(&owner));
+    }
 
     #[test]
     fn calculates_exact_bgra_buffer_length() {

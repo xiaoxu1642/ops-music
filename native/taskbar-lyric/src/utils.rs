@@ -38,6 +38,7 @@ pub fn ensure_thread_message_queue() {
     }
 }
 
+/// 仅用于 GWL_STYLE/GWL_EXSTYLE 等 32 位样式位，禁止传指针类 index。
 pub unsafe fn modify_window_long(
     hwnd: HWND,
     index: WINDOW_LONG_PTR_INDEX,

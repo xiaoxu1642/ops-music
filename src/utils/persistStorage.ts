@@ -12,6 +12,9 @@ const PERSIST_FLUSH_MS = 1000;
 /** 待落盘内容，key 为持久化键名 */
 const pending = new Map<string, string>();
 
+/** 待落盘键数上限，超过时先立即冲刷再写入新键 */
+const MAX_PENDING_KEYS = 32;
+
 let flushTimer: number | null = null;
 
 /** 立即把待落盘内容写回 localStorage */
@@ -21,8 +24,15 @@ export const flushPendingPersist = (): void => {
     flushTimer = null;
   }
   if (pending.size === 0) return;
-  for (const [key, value] of pending) localStorage.setItem(key, value);
-  pending.clear();
+  for (const [key, value] of pending) {
+    try {
+      localStorage.setItem(key, value);
+      pending.delete(key);
+    } catch {
+      // 写入失败时保留该项，等下一次 flush 重试
+      console.warn("[persistStorage] 写入 localStorage 失败，保留待写内容", key);
+    }
+  }
 };
 
 /** 安排一次合并落盘，已有计时器时不重复安排 */
@@ -44,6 +54,7 @@ window.addEventListener("visibilitychange", () => {
 export const throttledLocalStorage = {
   getItem: (key: string): string | null => pending.get(key) ?? localStorage.getItem(key),
   setItem: (key: string, value: string): void => {
+    if (!pending.has(key) && pending.size >= MAX_PENDING_KEYS) flushPendingPersist();
     pending.set(key, value);
     scheduleFlush();
   },

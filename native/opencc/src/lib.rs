@@ -6,9 +6,9 @@ use ferrous_opencc::config::BuiltinConfig;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use std::collections::HashMap;
-use std::sync::{LazyLock, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 
-static CONVERTER_CACHE: LazyLock<RwLock<HashMap<String, OpenCC>>> =
+static CONVERTER_CACHE: LazyLock<RwLock<HashMap<String, Arc<OpenCC>>>> =
     LazyLock::new(|| RwLock::new(HashMap::new()));
 
 fn parse_builtin_config(config_name: &str) -> Option<BuiltinConfig> {
@@ -31,14 +31,11 @@ fn parse_builtin_config(config_name: &str) -> Option<BuiltinConfig> {
     }
 }
 
-fn with_opencc<F, R>(config_key: &str, builtin: BuiltinConfig, f: F) -> Result<R>
-where
-    F: FnOnce(&OpenCC) -> R,
-{
-    // 读锁优先
+fn with_opencc(config_key: &str, builtin: BuiltinConfig) -> Result<Arc<OpenCC>> {
+    // 读锁优先，命中即克隆 Arc 并释放读锁
     if let Ok(cache) = CONVERTER_CACHE.read() {
         if let Some(opencc) = cache.get(config_key) {
-            return Ok(f(opencc));
+            return Ok(Arc::clone(opencc));
         }
     }
 
@@ -50,14 +47,14 @@ where
     if !cache.contains_key(config_key) {
         let instance = OpenCC::from_config(builtin)
             .map_err(|e| Error::from_reason(format!("初始化 OpenCC 失败 ({builtin:?}): {e}")))?;
-        cache.insert(config_key.to_string(), instance);
+        cache.insert(config_key.to_string(), Arc::new(instance));
     }
 
     let instance = cache
         .get(config_key)
         .ok_or_else(|| Error::from_reason("获取 OpenCC 实例失败"))?;
 
-    Ok(f(instance))
+    Ok(Arc::clone(instance))
 }
 
 /// 转换单个文本
@@ -67,11 +64,12 @@ where
 /// @returns 转换后的文本
 #[napi]
 pub fn convert(text: String, config: String) -> Result<String> {
-    if text.is_empty() || config.is_empty() || config.eq_ignore_ascii_case("none") {
+    let normalized_config = config.trim().to_ascii_lowercase();
+
+    if text.is_empty() || normalized_config.is_empty() || normalized_config == "none" {
         return Ok(text);
     }
 
-    let normalized_config = config.trim().to_ascii_lowercase();
     let builtin = parse_builtin_config(&normalized_config).ok_or_else(|| {
         Error::new(
             Status::InvalidArg,
@@ -79,7 +77,8 @@ pub fn convert(text: String, config: String) -> Result<String> {
         )
     })?;
 
-    with_opencc(&normalized_config, builtin, |opencc| opencc.convert(&text))
+    let opencc = with_opencc(&normalized_config, builtin)?;
+    Ok(opencc.convert(&text))
 }
 
 /// 批量转换文本列表
@@ -89,11 +88,21 @@ pub fn convert(text: String, config: String) -> Result<String> {
 /// @returns 转换后的文本数组
 #[napi]
 pub fn convert_batch(texts: Vec<String>, config: String) -> Result<Vec<String>> {
-    if texts.is_empty() || config.is_empty() || config.eq_ignore_ascii_case("none") {
+    const MAX_BATCH_SIZE: usize = 5_000;
+
+    let normalized_config = config.trim().to_ascii_lowercase();
+
+    if texts.is_empty() || normalized_config.is_empty() || normalized_config == "none" {
         return Ok(texts);
     }
 
-    let normalized_config = config.trim().to_ascii_lowercase();
+    if texts.len() > MAX_BATCH_SIZE {
+        return Err(Error::new(
+            Status::InvalidArg,
+            format!("批次过大: {} > {MAX_BATCH_SIZE}", texts.len()),
+        ));
+    }
+
     let builtin = parse_builtin_config(&normalized_config).ok_or_else(|| {
         Error::new(
             Status::InvalidArg,
@@ -101,9 +110,8 @@ pub fn convert_batch(texts: Vec<String>, config: String) -> Result<Vec<String>> 
         )
     })?;
 
-    with_opencc(&normalized_config, builtin, |opencc| {
-        texts.iter().map(|t| opencc.convert(t)).collect()
-    })
+    let opencc = with_opencc(&normalized_config, builtin)?;
+    Ok(texts.iter().map(|t| opencc.convert(t)).collect())
 }
 
 /// 获取所有支持的内置配置名称列表
@@ -146,5 +154,36 @@ mod tests {
         let texts = vec!["简体中文".to_string(), "内存优化".to_string()];
         let results = convert_batch(texts, "s2t".to_string()).unwrap();
         assert_eq!(results, vec!["簡體中文", "內存優化"]);
+    }
+
+    #[test]
+    fn normalize_none_with_whitespace() {
+        for config in ["none", " none ", " NONE ", "   "] {
+            assert_eq!(
+                convert("测试".to_string(), config.to_string()).unwrap(),
+                "测试"
+            );
+        }
+        for config in [" none ", " NONE ", "   "] {
+            let results = convert_batch(vec!["测试".to_string()], config.to_string()).unwrap();
+            assert_eq!(results, vec!["测试"]);
+        }
+        let err = convert("测试".to_string(), "invalid-config".to_string()).unwrap_err();
+        assert_eq!(err.status, Status::InvalidArg);
+        assert!(err.reason.contains("不支持的 OpenCC 配置名"));
+    }
+
+    #[test]
+    fn reject_overlong_batch() {
+        assert!(convert_batch(vec![], "s2t".to_string()).unwrap().is_empty());
+
+        let err = convert_batch(vec!["测试".to_string(); 5_001], "s2t".to_string()).unwrap_err();
+        assert_eq!(err.status, Status::InvalidArg);
+        assert!(err.reason.contains("批次过大"));
+
+        let results = convert_batch(vec!["测试".to_string(); 5_000], "s2t".to_string()).unwrap();
+        assert_eq!(results.len(), 5_000);
+        let expected = convert("测试".to_string(), "s2t".to_string()).unwrap();
+        assert!(results.iter().all(|r| r == &expected));
     }
 }

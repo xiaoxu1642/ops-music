@@ -145,7 +145,7 @@ fn worker_loop(rx: &Receiver<TaskbarCommand>, tsfn: &LayoutTsfn) {
                     do_reinit(&mut strategy, last_hwnd);
                 }
 
-                if !run_update_with_retry(&mut strategy, final_width, last_hwnd, tsfn, rx) {
+                if !run_update_with_retry(&mut strategy, final_width, &mut last_hwnd, tsfn, rx) {
                     break;
                 }
             }
@@ -153,7 +153,7 @@ fn worker_loop(rx: &Receiver<TaskbarCommand>, tsfn: &LayoutTsfn) {
             TaskbarCommand::Reinit => {
                 do_reinit(&mut strategy, last_hwnd);
                 if last_width > 0
-                    && !run_update_with_retry(&mut strategy, last_width, last_hwnd, tsfn, rx)
+                    && !run_update_with_retry(&mut strategy, last_width, &mut last_hwnd, tsfn, rx)
                 {
                     break;
                 }
@@ -163,10 +163,6 @@ fn worker_loop(rx: &Receiver<TaskbarCommand>, tsfn: &LayoutTsfn) {
                 break;
             }
         }
-    }
-
-    if let Some(s) = strategy.as_ref() {
-        s.restore();
     }
 }
 
@@ -192,7 +188,7 @@ fn do_reinit(strategy: &mut Option<Box<dyn TaskbarStrategy>>, last_hwnd: Option<
 fn run_update_with_retry(
     strategy: &mut Option<Box<dyn TaskbarStrategy>>,
     initial_width: i32,
-    last_hwnd: Option<usize>,
+    last_hwnd: &mut Option<usize>,
     tsfn: &LayoutTsfn,
     rx: &Receiver<TaskbarCommand>,
 ) -> bool {
@@ -204,6 +200,10 @@ fn run_update_with_retry(
             match rx.recv_timeout(Duration::from_millis(delay_ms)) {
                 Ok(TaskbarCommand::Update { width }) => current_width = width,
                 Ok(TaskbarCommand::Embed { hwnd_ptr }) => {
+                    // 句柄记忆与 strategy 无关：重试窗口内即使策略暂缺，也要记住供 Reinit 恢复
+                    if take_valid_hwnd(hwnd_ptr).is_some() {
+                        *last_hwnd = Some(hwnd_ptr);
+                    }
                     if let Some(hwnd) = take_valid_hwnd(hwnd_ptr)
                         && let Some(s) = strategy.as_ref()
                     {
@@ -212,7 +212,7 @@ fn run_update_with_retry(
                 }
                 Ok(TaskbarCommand::Reinit) => {
                     // 重试窗口内直接重建策略，否则命令被消费后外层不再执行 do_reinit，布局滞留旧任务栏
-                    do_reinit(strategy, last_hwnd);
+                    do_reinit(strategy, *last_hwnd);
                 }
                 Ok(TaskbarCommand::Stop) => return false,
                 Err(RecvTimeoutError::Timeout) => {}

@@ -6,7 +6,6 @@ import { shouldDestroyIdleMainWindow } from "./idleDestroy";
 import {
   applyLifecycleEvent,
   configureLifecycleModeHooks,
-  getCurrentLifecycleMode,
   initializeLifecycleMode,
 } from "./lifecycleMode";
 import { initThumbar } from "@main/services/thumbar";
@@ -66,10 +65,8 @@ const cancelIdleDestroy = (): void => {
  */
 const armIdleDestroy = (win: BrowserWindow): void => {
   cancelIdleDestroy();
-  if (getCurrentLifecycleMode() !== "full") return;
   const check = (): void => {
     idleDestroyTimer = null;
-    if (getCurrentLifecycleMode() !== "full") return;
     if (shouldDestroyIdleMainWindow(!win.isVisible(), lightSnapshot().playing)) {
       coreLog.info("主窗口闲置，销毁窗口以释放常驻内存");
       win.destroy();
@@ -203,9 +200,15 @@ export const createMainWindow = (): BrowserWindow => {
   mainWindow.on("leave-full-screen", () => {
     broadcast("window:fullscreenChange", false);
   });
-  // 外链协议白名单
+  // 外链协议白名单；畸形 URL 直接忽略，不能中断调用方的控制流
   const openExternalSafe = (url: string): void => {
-    if (/^https?:$/i.test(new URL(url).protocol)) {
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return;
+    }
+    if (/^https?:$/i.test(parsed.protocol)) {
       void shell.openExternal(url);
     }
   };
@@ -244,6 +247,8 @@ export const createMainWindow = (): BrowserWindow => {
     if (saveStateTimer) clearTimeout(saveStateTimer);
     cancelIdleDestroy();
     mainWindow = null;
+    taskbarProgressMode = "none";
+    taskbarProgressSentAt = 0;
   });
 
   return mainWindow;

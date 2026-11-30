@@ -39,7 +39,7 @@ export const registerNowPlayingIpc = (): void => {
   });
   // position-sync 是 5Hz 高频通道，只有任务栏歌词窗口在消费。该窗口嵌在任务栏里，
   // isVisible() 恒为真，必须用真实呈现态作门，否则看不见的歌词窗口会被持续灌位置；
-  // 低频的 track-change 仍无条件下发，窗口重新显示后据此自行接续
+  // 低频的 track-change 按生命周期门控下发，窗口重新显示后据此自行接续
   nowPlaying.onPositionSync((data) => {
     if (!isTaskbarLyricPresented()) return;
     getTaskbarLyricWindow()?.webContents.send("nowPlaying:position-sync", data);

@@ -120,8 +120,12 @@ export const useMediaStore = defineStore("media", () => {
     };
   };
 
+  /** 简繁转换竞态 token */
+  let transformToken = 0;
+
   /** 重置歌词状态 */
   const resetLyricState = (): void => {
+    transformToken++;
     activeLyric.value = null;
     lyricContent.value = null;
     parsedLyric.value = [];
@@ -130,9 +134,6 @@ export const useMediaStore = defineStore("media", () => {
     lyricLoading.value = true;
     syncToMain();
   };
-
-  /** 简繁转换竞态 token */
-  let transformToken = 0;
 
   // 监听简繁转换设置变化并重新解析当前歌词
   watch(
@@ -215,6 +216,7 @@ export const useMediaStore = defineStore("media", () => {
 
   /** 清空所有状态 */
   const clear = (): void => {
+    transformToken++;
     track.value = null;
     playbackContext.value = undefined;
     detail.value = null;

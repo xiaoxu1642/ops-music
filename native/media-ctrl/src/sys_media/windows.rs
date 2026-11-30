@@ -238,7 +238,9 @@ impl SystemMediaControls for WindowsImpl {
         };
 
         if let Ok(mut g) = CTX.lock() {
-            *g = Some(context);
+            let old = g.replace(context);
+            drop(g);
+            drop(old);
         }
         Ok(())
     }
@@ -270,11 +272,13 @@ impl SystemMediaControls for WindowsImpl {
     }
 
     fn register_event_handler(&self, callback: MediaThreadsafeFunction) -> Result<()> {
-        if let Ok(mut g) = CTX.lock() {
-            if let Some(ctx) = g.as_mut() {
-                ctx.callback = Some(Arc::new(callback));
-            }
-        }
+        let mut g = CTX
+            .lock()
+            .map_err(|e| anyhow::anyhow!("SMTC 锁失败: {e}"))?;
+        let Some(ctx) = g.as_mut() else {
+            anyhow::bail!("SMTC 尚未初始化，无法注册事件回调");
+        };
+        ctx.callback = Some(Arc::new(callback));
         Ok(())
     }
 

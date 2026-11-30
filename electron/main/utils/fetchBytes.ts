@@ -7,9 +7,12 @@
 import { net } from "electron";
 
 /** 默认 15s 超时 */
-const DEFAULT_TIMEOUT_MS = 15_000;
+export const FETCH_BYTES_TIMEOUT_MS = 15_000;
 /** 最大允许 5MB */
-const MAX_BYTES = 5 * 1024 * 1024;
+export const FETCH_BYTES_MAX_BYTES = 5 * 1024 * 1024;
+
+const DEFAULT_TIMEOUT_MS = FETCH_BYTES_TIMEOUT_MS;
+const MAX_BYTES = FETCH_BYTES_MAX_BYTES;
 
 /**
  * 获取远端 URL 的字节
@@ -32,12 +35,10 @@ export const fetchBytes = async (
     const res = await net.fetch(url, { signal: controller.signal });
     if (!res.ok || !res.body) return null;
     if (requireImage) {
-      // octet-stream / 缺失类型常见于未配 MIME 的反代与自建流媒体服务器，封面场景放行；
-      // 真正要挡的是 text/html、application/json 这类内网服务响应被借道外带
+      // 只放行明确声明 image/* 的响应：空 MIME/octet-stream 可能是内网服务响应，借道外带
+      // 风险：未配 MIME 的封面 CDN 会被拒绝，取色返回 null（由 UI 兜底为默认色）
       const type = (res.headers.get("content-type") ?? "").toLowerCase();
-      const acceptable =
-        type === "" || type.startsWith("image/") || type.startsWith("application/octet-stream");
-      if (!acceptable) return null;
+      if (!type.startsWith("image/")) return null;
     }
 
     // Content-Length 优先：超 MAX_BYTES 直接拒绝，不开始读
