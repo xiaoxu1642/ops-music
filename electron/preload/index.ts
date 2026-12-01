@@ -1,8 +1,12 @@
 import os from "os";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { electronAPI } from "@electron-toolkit/preload";
-import type { TaskbarLyricSettings } from "@shared/types/settings";
-import type { TaskbarLyricAutoClosePayload, TaskbarLyricLayoutEvent } from "@shared/types/window";
+import type { DesktopLyricSettings, TaskbarLyricSettings } from "@shared/types/settings";
+import type {
+  DesktopLyricOrientation,
+  TaskbarLyricAutoClosePayload,
+  TaskbarLyricLayoutEvent,
+} from "@shared/types/window";
 import type { LifecycleState } from "@shared/types/window";
 import type { HotkeyActionId, HotkeyBinding, HotkeyConflict } from "@shared/types/hotkey";
 import type {
@@ -278,6 +282,17 @@ const api = {
     clear: () => ipcRenderer.invoke("playlist:clear"),
   },
   window: {
+    // 切换桌面歌词窗口
+    toggleDesktopLyric: () => ipcRenderer.invoke("window:toggleDesktopLyric"),
+    // 打开桌面歌词窗口
+    openDesktopLyric: () => ipcRenderer.invoke("window:openDesktopLyric"),
+    // 关闭桌面歌词窗口
+    closeDesktopLyric: () => ipcRenderer.invoke("window:closeDesktopLyric"),
+    // 查询桌面歌词窗口是否打开
+    isDesktopLyricOpen: () => ipcRenderer.invoke("window:isDesktopLyricOpen"),
+    // 订阅桌面歌词窗口开关状态
+    onDesktopLyricVisibilityChange: (callback: (open: boolean) => void) =>
+      subscribeShared<boolean>("desktopLyric:visibilityChange", callback),
     // 切换任务栏歌词窗口
     toggleTaskbarLyric: () => ipcRenderer.invoke("window:toggleTaskbarLyric"),
     // 关闭任务栏歌词窗口
@@ -329,6 +344,29 @@ const api = {
     // 订阅暂停 30s 折叠态变化（true = 仅封面，渲染端据此隐藏/恢复歌词区）
     onCollapseChange: (callback: (collapsed: boolean) => void) =>
       subscribe<boolean>("taskbarLyric:collapseChange", callback),
+  },
+  desktopLyric: {
+    // 桌面歌词专用：切换主界面显示/最小化
+    toggleMainWindow: () => ipcRenderer.invoke("desktopLyric:toggleMainWindow"),
+    // 桌面歌词专用：直接控制播放，不依赖主界面渲染层
+    playerAction: (action: "play" | "pause" | "next" | "prev") =>
+      ipcRenderer.send("desktopLyric:playerAction", action),
+    // 订阅桌面歌词配置变化
+    onConfigChange: (callback: (config: DesktopLyricSettings) => void) =>
+      subscribe<DesktopLyricSettings>("desktopLyric:configChange", callback),
+    // 根据排列方向更新窗口锁定边尺寸
+    setLayout: (orientation: DesktopLyricOrientation, fixedSize: number) =>
+      ipcRenderer.invoke("desktopLyric:setLayout", orientation, fixedSize),
+    // 拖拽移动窗口
+    move: (x: number, y: number) => ipcRenderer.send("desktopLyric:move", x, y),
+    // 拖拽结束后保存窗口状态
+    saveState: () => ipcRenderer.send("desktopLyric:saveState"),
+    // 订阅悬停态变化
+    onHoverChange: (callback: (hovered: boolean) => void) =>
+      subscribe<boolean>("desktopLyric:hoverChange", callback),
+    // 上报按钮在窗口内的实际矩形，锁定态据此精确穿透
+    reportControls: (rects: Array<{ x: number; y: number; width: number; height: number }>) =>
+      ipcRenderer.send("desktopLyric:reportControls", rects),
   },
   apis: {
     // 调用任意平台的任意接口

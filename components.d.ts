@@ -32,6 +32,7 @@ declare module 'vue' {
     CoverList: typeof import('./src/components/list/CoverList.vue')['default']
     DbCacheManager: typeof import('./src/components/settings/custom/DbCacheManager.vue')['default']
     DefaultLyrics: typeof import('./src/components/player/Lyrics/DefaultLyrics.vue')['default']
+    DetailCover: typeof import('./src/components/collection/DetailCover.vue')['default']
     DeviceSelector: typeof import('./src/components/settings/custom/DeviceSelector.vue')['default']
     DialogClose: typeof import('reka-ui')['DialogClose']
     DialogContent: typeof import('reka-ui')['DialogContent']

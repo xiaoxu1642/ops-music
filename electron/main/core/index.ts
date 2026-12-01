@@ -5,6 +5,7 @@ import {
   restoreLyricWindows,
   getMainWindow,
   focusMainWindow,
+  getDesktopLyricWindow,
   getTaskbarLyricWindow,
 } from "@main/window";
 import { registerIpcHandlers } from "@main/ipc";
@@ -59,6 +60,7 @@ const logProcessMemory = (): void => {
   const windowPids = new Map<number, string>();
   const namedWindows: Array<[string, Electron.BrowserWindow | null]> = [
     ["main", getMainWindow()],
+    ["desktop-lyric", getDesktopLyricWindow()],
     ["taskbar-lyric", getTaskbarLyricWindow()],
   ];
   for (const [name, win] of namedWindows) {

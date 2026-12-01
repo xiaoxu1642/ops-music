@@ -16,7 +16,7 @@ import { store } from "@main/store";
 import { MAIN_PARTITION } from "@main/utils/protocol";
 import { isAppQuitting } from "@main/utils/lifecycle";
 import { coreLog } from "@main/utils/logger";
-import { broadcast } from "@main/utils/broadcast";
+import { broadcast, markMainWindowReady } from "@main/utils/broadcast";
 import { isWin } from "@main/utils/config";
 import { CURRENT_AGREEMENT_VERSION } from "@shared/constants/agreement";
 
@@ -33,17 +33,15 @@ configureLifecycleModeHooks({
     refreshTray();
   },
   onExitTray: () => {
-    // 托盘态已持久化关闭歌词，恢复完整态时不自动重开
+    // 恢复完整态时不自动重开任务栏歌词
   },
   onEnterTray: () => {
-    store.set("windowStates.taskbarLyric.visible", false);
-    void import("./taskbarLyric")
-      .then(({ closeTaskbarLyricWindow }) => closeTaskbarLyricWindow())
-      .catch((error) => coreLog.error("关闭任务栏歌词失败", error));
+    // 托盘态保活：播放中继续显示，暂停满 5 分钟由自动关闭模块回收
   },
 });
 
 let mainWindow: BrowserWindow | null = null;
+let desktopLyricToggleBusy = false;
 
 /** 隐藏空闲销毁检查间隔（毫秒）：短于总上限，便于播放停止后尽快回收 */
 const IDLE_DESTROY_CHECK_INTERVAL_MS = 60 * 1000;
@@ -117,6 +115,7 @@ export const createMainWindow = (): BrowserWindow => {
   mainWindow.once("ready-to-show", () => {
     coreLog.info(`启动耗时｜主窗口首次显示 ${Math.round(process.uptime() * 1000)}ms`);
     mainWindow?.show();
+    if (mainWindow) markMainWindowReady(mainWindow);
     // 显示后再接管任务栏缩略图：此时 HWND 已稳定，DWM 属性能正确设置
     if (mainWindow) enableTaskbarThumbnail(mainWindow);
   });
@@ -177,8 +176,9 @@ export const createMainWindow = (): BrowserWindow => {
   // 隐藏期间才允许闲置销毁；重新显示立即取消计时
   mainWindow.on("hide", () => armIdleDestroy(mainWindow!));
   mainWindow.on("show", cancelIdleDestroy);
-  mainWindow.on("minimize", () => applyLifecycleEvent("minimize"));
-  mainWindow.on("restore", () => applyLifecycleEvent("restore"));
+  // 最小化只是窗口形态，不切生命周期，也不卸载渲染层 UI
+  mainWindow.on("minimize", () => {});
+  mainWindow.on("restore", () => {});
   // 最大化
   mainWindow.on("maximize", () => {
     saveWindowState();
@@ -280,11 +280,25 @@ export const focusMainWindow = (): void => {
   created.once("ready-to-show", () => created.focus());
 };
 
+/** 桌面歌词专用：主界面可见时最小化到任务栏，否则恢复/重建主界面 */
+export const toggleMainWindowFromDesktopLyric = (): void => {
+  if (desktopLyricToggleBusy) return;
+  const win = getMainWindow();
+  if (win && !win.isDestroyed() && !win.isMinimized() && win.isVisible()) {
+    desktopLyricToggleBusy = true;
+    win.minimize();
+    setTimeout(() => {
+      desktopLyricToggleBusy = false;
+    }, 400);
+    return;
+  }
+  focusMainWindow();
+};
+
 /** 最小化主窗口 */
 export const minimizeMainWindow = (): void => {
   const win = getMainWindow();
   if (!win) return;
-  applyLifecycleEvent("minimize");
   win.minimize();
 };
 

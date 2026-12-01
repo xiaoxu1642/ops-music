@@ -4,6 +4,7 @@ import type { SSelectOption } from "@/components/ui/SSelect.vue";
 import { useMediaStore } from "@/stores/media";
 import { useStatusStore } from "@/stores/status";
 import { useSettingsStore } from "@/stores/settings";
+import { setPlayerExpanded } from "@/services/playerTransition";
 import { LYRIC_SUPPORTED_PLATFORMS } from "@/types/settings";
 import { getQualityLabel, getQualityLevel } from "@/utils/quality";
 import {
@@ -76,7 +77,7 @@ const isAlbumLinkable = computed(() =>
 
 /** 跳转成功后收起全屏播放器 */
 const goToResource = (target: ResourceNavigationTarget | null): void => {
-  if (target && navigateToResource(target)) status.isPlayerExpanded = false;
+  if (target && navigateToResource(target)) setPlayerExpanded(false);
 };
 
 /** 来源标签 */

@@ -16,7 +16,6 @@ const legacyStored = {
   lastfm: { user: "old", sessionKey: "secret" },
   externalApi: { enabled: true, port: 18888 },
   streaming: { servers: ["server-1"] },
-  desktopLyric: { enabled: true },
   dynamicIsland: { enabled: true },
   media: { systemMediaControls: true, discord: { enabled: true } },
   mcp: { enabled: true, port: 14559, accessKey: "keep-me" },
@@ -28,7 +27,6 @@ const legacyStored = {
   windowStates: {
     main: { width: 1200 },
     taskbarLyric: { width: 400 },
-    desktopLyric: { width: 800 },
     dynamicIsland: { width: 200 },
   },
   hotkeys: {
@@ -36,7 +34,6 @@ const legacyStored = {
     bindings: {
       "player.togglePlay": { inApp: "Space", global: "CommandOrControl+Shift+Space" },
       "window.toggleTaskbarLyric": { inApp: "CommandOrControl+B", global: null },
-      "window.toggleDesktopLyric": { inApp: "CommandOrControl+L", global: null },
       "window.toggleDynamicIsland": { inApp: "CommandOrControl+I", global: null },
     },
   },
@@ -69,14 +66,7 @@ describe("退役配置迁移", () => {
   it("删除退役 key，保留系统媒体控件", () => {
     const root = asRecord(migrateLegacyArchive());
 
-    for (const key of [
-      "lastfm",
-      "externalApi",
-      "streaming",
-      "desktopLyric",
-      "dynamicIsland",
-      "mcp",
-    ]) {
+    for (const key of ["lastfm", "externalApi", "streaming", "dynamicIsland", "mcp"]) {
       assert.equal(key in root, false, `${key} 应被删除`);
     }
     assert.equal("discord" in asRecord(root.media), false);
@@ -85,7 +75,7 @@ describe("退役配置迁移", () => {
     }
 
     const windowStates = asRecord(root.windowStates);
-    for (const key of ["desktopLyric", "dynamicIsland"]) {
+    for (const key of ["dynamicIsland"]) {
       assert.equal(key in windowStates, false, `windowStates.${key} 应被删除`);
     }
     assert.equal("main" in windowStates, true);
@@ -100,7 +90,6 @@ describe("退役配置迁移", () => {
     const bindings = asRecord(hotkeys.bindings);
 
     assert.deepEqual(Object.keys(bindings).sort(), HOTKEY_ACTIONS.map((meta) => meta.id).sort());
-    assert.equal("window.toggleDesktopLyric" in bindings, false);
     assert.equal("window.toggleDynamicIsland" in bindings, false);
   });
 

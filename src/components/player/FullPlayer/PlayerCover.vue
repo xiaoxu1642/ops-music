@@ -32,6 +32,7 @@ watchEffect(async () => {
 
 <template>
   <div
+    data-player-cover="full"
     :class="
       fullscreen
         ? 'player-cover-fullscreen w-full h-full aspect-auto rounded-none bg-transparent overflow-hidden shrink-0'

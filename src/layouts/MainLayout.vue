@@ -3,8 +3,15 @@ import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
 import { useSettingsStore } from "@/stores/settings";
 import { toast, type ToastInstance } from "@/composables/useToast";
+import { coverTransitionActive, installCoverTransitions } from "@/services/coverTransition";
+import {
+  cancelPlayerTransition,
+  fullPlayerReady,
+  playerTransitionActive,
+} from "@/services/playerTransition";
 
 const route = useRoute();
+const router = useRouter();
 const status = useStatusStore();
 const settings = useSettingsStore();
 
@@ -49,6 +56,13 @@ onBeforeUnmount(() => {
 const showPlayerBar = computed(() => !!useMediaStore().track);
 const { isPlayerExpanded } = storeToRefs(status);
 const { appearance } = settings;
+
+/** 播放页展开状态同步与懒加载 */
+const FullPlayer = defineAsyncComponent(() => import("@/components/player/FullPlayer/index.vue"));
+const fullPlayerLoaded = ref(isPlayerExpanded.value);
+watch(isPlayerExpanded, (expanded) => {
+  if (expanded) fullPlayerLoaded.value = true;
+});
 
 /** 路由切换动效 */
 const routeTransitionName = computed(() => {
@@ -108,6 +122,24 @@ const handleAfterEnter = (): void => {
   mainContainerRef.value.scrollTop = saved;
 };
 
+let disposeCoverTransitions: (() => void) | undefined;
+watch(
+  () => appearance.seamlessTransition,
+  (enabled) => {
+    disposeCoverTransitions?.();
+    disposeCoverTransitions = enabled
+      ? installCoverTransitions(router, () => mainContainerRef.value, handleAfterEnter)
+      : undefined;
+    if (!enabled) cancelPlayerTransition();
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  disposeCoverTransitions?.();
+  cancelPlayerTransition();
+  fullPlayerReady.value = false;
+});
+
 /** 侧边栏样式 */
 const sidebarClass = computed(() => {
   const classes: string[] = [];
@@ -156,6 +188,7 @@ const playerBarInnerClass = computed(() => {
   <!-- 主界面 -->
   <div
     class="h-screen flex overflow-hidden isolate bg-app text-on-surface transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.7,0,0.3,1)] origin-center"
+    :style="playerTransitionActive ? { transition: 'none' } : undefined"
     :class="isPlayerExpanded ? 'scale-95 opacity-0 pointer-events-none' : ''"
   >
     <!-- 侧边栏 -->
@@ -176,7 +209,12 @@ const playerBarInnerClass = computed(() => {
       <!-- 主内容区 -->
       <main ref="mainContainerRef" class="flex-1 overflow-y-auto overflow-x-hidden">
         <RouterView v-slot="{ Component }">
-          <Transition :name="routeTransitionName" mode="out-in" @after-enter="handleAfterEnter">
+          <Transition
+            :name="routeTransitionName"
+            :css="!coverTransitionActive"
+            :mode="coverTransitionActive ? undefined : 'out-in'"
+            @after-enter="handleAfterEnter"
+          >
             <KeepAlive :max="3" :include="cachedViews">
               <component :is="Component" :key="routeKey" />
             </KeepAlive>
@@ -205,7 +243,7 @@ const playerBarInnerClass = computed(() => {
   <!-- Dialog -->
   <SDialogProvider />
   <!-- 全屏播放器 -->
-  <FullPlayer />
+  <FullPlayer v-if="fullPlayerLoaded" @vue:mounted="fullPlayerReady = true" />
   <!-- 全局设置 -->
   <SettingsDialog />
   <!-- 评论弹窗 -->

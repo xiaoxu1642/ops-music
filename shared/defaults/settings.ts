@@ -26,6 +26,24 @@ export const defaultSystemConfig: SystemConfig = {
   library: {
     scanDirs: [],
   },
+  desktopLyric: {
+    orientation: "horizontal",
+    fontSize: 24,
+    fontWeight: 600,
+    playedColor: "rgb(254, 121, 113)",
+    unplayedColor: "rgb(255, 255, 255)",
+    strokeColor: "rgba(0, 0, 0, 0.5)",
+    doubleLine: true,
+    showTranslation: true,
+    align: "center",
+    wordByWord: true,
+    backgroundMask: false,
+    backgroundMaskColor: "rgba(0, 0, 0, 0.3)",
+    alwaysShowSongInfo: false,
+    animation: true,
+    alwaysOnTop: true,
+    locked: false,
+  },
   taskbarLyric: {
     position: "auto",
     autoMaxWidth: true,
@@ -87,6 +105,13 @@ export const defaultSystemConfig: SystemConfig = {
       x: null,
       y: null,
       maximized: false,
+    },
+    desktopLyric: {
+      width: 800,
+      height: 200,
+      x: null,
+      y: null,
+      visible: false,
     },
     taskbarLyric: {
       visible: false,

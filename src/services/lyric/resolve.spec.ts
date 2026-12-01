@@ -13,9 +13,12 @@ vi.mock("./request", () => ({
 
 const mockWindowApi = {
   taskbarLyric: { onConfigChange: vi.fn(() => () => {}) },
+  desktopLyric: { onConfigChange: vi.fn(() => () => {}) },
   window: {
     onTaskbarLyricVisibilityChange: vi.fn(() => () => {}),
     isTaskbarLyricOpen: vi.fn().mockResolvedValue(false),
+    onDesktopLyricVisibilityChange: vi.fn(() => () => {}),
+    isDesktopLyricOpen: vi.fn().mockResolvedValue(false),
   },
 };
 

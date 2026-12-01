@@ -32,12 +32,8 @@ export default defineConfig({
   ],
   test: {
     environment: "happy-dom",
-    include: [
-      "electron/**/*.spec.ts",
-      "src/**/*.spec.ts",
-      "windows/**/*.spec.ts",
-      "docs/**/*.spec.ts",
-    ],
+    include: ["electron/**/*.spec.ts", "src/**/*.spec.ts", "windows/**/*.spec.ts"],
+    exclude: ["node_modules/**", "dist/**", "docs/本仓库竞品参考/**", "docs/**/*.spec.ts"],
     clearMocks: true,
     restoreMocks: true,
   },

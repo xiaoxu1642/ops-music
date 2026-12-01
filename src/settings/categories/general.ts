@@ -54,6 +54,12 @@ const generalCategory: SettingCategory = {
           ],
           defaultValue: "fade",
         },
+        {
+          key: "seamlessTransition",
+          type: "switch",
+          binding: { store: "settings", path: "appearance.seamlessTransition" },
+          defaultValue: false,
+        },
       ],
     },
     {

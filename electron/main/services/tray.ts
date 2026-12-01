@@ -7,7 +7,7 @@ import { loadIcon, loadThemedIcon } from "@main/utils/icon";
 import { t } from "@main/utils/i18n";
 import { trayLog } from "@main/utils/logger";
 import { applyLifecycleEvent, getCurrentLifecycleMode } from "@main/window/lifecycleMode";
-import { toggleTaskbarLyricWindow, focusMainWindow } from "@main/window";
+import { toggleTaskbarLyricWindow, toggleDesktopLyricWindow, focusMainWindow } from "@main/window";
 
 type PlayState = "playing" | "paused";
 
@@ -18,6 +18,7 @@ let liked = false;
 let repeatMode: RepeatMode = "list";
 let shuffleMode: ShuffleMode = "off";
 let taskbarLyricOpen = false;
+let desktopLyricOpen = false;
 
 /** 上次构建菜单时的状态签名，null 表示尚未构建 */
 let traySignature: string | null = null;
@@ -130,6 +131,14 @@ const buildMenu = (): Menu => {
           },
         ]
       : []),
+    {
+      label: desktopLyricOpen ? t("closeDesktopLyric") : t("openDesktopLyric"),
+      icon: menuIcon("lyric"),
+      click: () => {
+        desktopLyricOpen = toggleDesktopLyricWindow();
+        refreshTray();
+      },
+    },
     { type: "separator" },
     {
       label: t("quit"),
@@ -149,6 +158,7 @@ const menuSignature = (): string =>
     repeatMode,
     shuffleMode,
     taskbarLyricOpen ? "1" : "0",
+    desktopLyricOpen ? "1" : "0",
     getCurrentLifecycleMode(),
     nativeTheme.shouldUseDarkColors ? "dark" : "light",
   ].join("|");
@@ -233,6 +243,13 @@ export const setTrayTaskbarLyric = (open: boolean): void => {
   if (!isWin) return;
   if (taskbarLyricOpen === open) return;
   taskbarLyricOpen = open;
+  refreshTray();
+};
+
+/** 同步桌面歌词窗口开关状态到托盘 */
+export const setTrayDesktopLyric = (open: boolean): void => {
+  if (desktopLyricOpen === open) return;
+  desktopLyricOpen = open;
   refreshTray();
 };
 

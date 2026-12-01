@@ -2,6 +2,136 @@ import type { SettingCategory, SettingSection } from "@/types/settings-schema";
 import { useSettingsStore } from "@/stores/settings";
 import IconLucideMonitor from "~icons/lucide/monitor";
 
+/** 桌面歌词设置 */
+const desktopLyricSection: SettingSection = {
+  id: "desktopLyric",
+  tag: { text: "Beta" },
+  items: [
+    {
+      key: "desktopLyricEnabled",
+      type: "switch",
+      binding: { store: "settings", path: "isDesktopLyricOpen" },
+      defaultValue: false,
+    },
+    {
+      key: "desktopLyricOrientation",
+      type: "select",
+      binding: { store: "settings", path: "system.desktopLyric.orientation" },
+      options: [
+        { value: "horizontal", labelKey: "settings.desktopLyricOrientation.horizontal" },
+        { value: "vertical", labelKey: "settings.desktopLyricOrientation.vertical" },
+      ],
+      defaultValue: "horizontal",
+    },
+    {
+      key: "desktopLyricFontSize",
+      type: "slider",
+      binding: { store: "settings", path: "system.desktopLyric.fontSize" },
+      min: 20,
+      max: 96,
+      step: 1,
+      defaultValue: 24,
+    },
+    {
+      key: "desktopLyricFontWeight",
+      type: "slider",
+      binding: { store: "settings", path: "system.desktopLyric.fontWeight" },
+      min: 100,
+      max: 900,
+      step: 100,
+      defaultValue: 600,
+    },
+    {
+      key: "desktopLyricDoubleLine",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.doubleLine" },
+      defaultValue: true,
+    },
+    {
+      key: "desktopLyricShowTranslation",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.showTranslation" },
+      defaultValue: true,
+    },
+    {
+      key: "desktopLyricAlign",
+      type: "select",
+      binding: { store: "settings", path: "system.desktopLyric.align" },
+      options: [
+        { value: "left", labelKey: "settings.desktopLyricAlign.left" },
+        { value: "center", labelKey: "settings.desktopLyricAlign.center" },
+        { value: "right", labelKey: "settings.desktopLyricAlign.right" },
+        { value: "justify", labelKey: "settings.desktopLyricAlign.justify" },
+      ],
+      defaultValue: "center",
+    },
+    {
+      key: "desktopLyricWordByWord",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.wordByWord" },
+      defaultValue: true,
+    },
+    {
+      key: "desktopLyricPlayedColor",
+      type: "color",
+      binding: { store: "settings", path: "system.desktopLyric.playedColor" },
+      defaultValue: "rgb(254, 121, 113)",
+      showAlpha: false,
+    },
+    {
+      key: "desktopLyricUnplayedColor",
+      type: "color",
+      binding: { store: "settings", path: "system.desktopLyric.unplayedColor" },
+      defaultValue: "rgb(255, 255, 255)",
+      showAlpha: false,
+    },
+    {
+      key: "desktopLyricStrokeColor",
+      type: "color",
+      binding: { store: "settings", path: "system.desktopLyric.strokeColor" },
+      defaultValue: "rgba(0, 0, 0, 0.5)",
+    },
+    {
+      key: "desktopLyricBackgroundMask",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.backgroundMask" },
+      defaultValue: false,
+      children: [
+        {
+          key: "desktopLyricBackgroundMaskColor",
+          type: "color",
+          binding: { store: "settings", path: "system.desktopLyric.backgroundMaskColor" },
+          defaultValue: "rgba(0, 0, 0, 0.3)",
+        },
+      ],
+    },
+    {
+      key: "desktopLyricAlwaysShowSongInfo",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.alwaysShowSongInfo" },
+      defaultValue: false,
+    },
+    {
+      key: "desktopLyricAnimation",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.animation" },
+      defaultValue: true,
+    },
+    {
+      key: "desktopLyricAlwaysOnTop",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.alwaysOnTop" },
+      defaultValue: true,
+    },
+    {
+      key: "desktopLyricLocked",
+      type: "switch",
+      binding: { store: "settings", path: "system.desktopLyric.locked" },
+      defaultValue: false,
+    },
+  ],
+};
+
 /** Win 平台限定 */
 const taskbarLyricSection: SettingSection = {
   id: "taskbarLyric",
@@ -137,6 +267,7 @@ const externalLyricCategory: SettingCategory = {
   id: "externalLyric",
   icon: IconLucideMonitor,
   sections: [
+    desktopLyricSection,
     // taskbarLyric 仅 Windows 可用
     ...(navigator.platform.startsWith("Win") ? [taskbarLyricSection] : []),
   ],

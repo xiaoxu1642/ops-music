@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
+import { useSettingsStore } from "@/stores/settings";
 import * as player from "@/core/player";
 
 withDefaults(
@@ -13,9 +14,15 @@ withDefaults(
 
 const status = useStatusStore();
 const media = useMediaStore();
+const settings = useSettingsStore();
 const { isPlaying, isLoading, repeatMode, shuffleMode, heartMode, fmMode } = storeToRefs(status);
 
 const hasTrack = computed(() => !!media.track);
+
+/** 切换桌面歌词浮窗 */
+const toggleDesktopLyric = (): void => {
+  void window.api.window.toggleDesktopLyric().catch(() => {});
+};
 </script>
 
 <template>
@@ -83,6 +90,25 @@ const hasTrack = computed(() => !!media.track);
       @click="player.nextTrack()"
     >
       <template #icon><IconLucideSkipForward /></template>
+    </SButton>
+    <SButton
+      class="not-disabled:hover:will-change-transform"
+      type="primary"
+      variant="text"
+      circle
+      ripple
+      :size="compact ? 32 : 38"
+      :title="settings.isDesktopLyricOpen ? '关闭桌面歌词' : '开启桌面歌词'"
+      @click="toggleDesktopLyric"
+    >
+      <template #icon>
+        <span
+          class="text-[13px] font-semibold leading-none"
+          :class="settings.isDesktopLyricOpen ? 'text-primary' : ''"
+        >
+          词
+        </span>
+      </template>
     </SButton>
     <SButton
       class="not-disabled:hover:will-change-transform"

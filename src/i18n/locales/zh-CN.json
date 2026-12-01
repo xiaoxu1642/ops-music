@@ -615,6 +615,7 @@
       "lyricAMLLOptimize": "歌词优化",
       "lyricSpring": "弹簧动画",
       "lyricLayout": "布局与透明度",
+      "desktopLyric": "桌面歌词",
       "taskbarLyric": "任务栏歌词",
       "layout": "布局",
       "playerBar": "播放栏",
@@ -1088,6 +1089,80 @@
       "label": "渐变宽度",
       "description": "逐字高亮掩码的渐变宽度比例"
     },
+    "desktopLyricEnabled": {
+      "label": "开启桌面歌词",
+      "description": "在桌面显示独立歌词浮窗"
+    },
+    "desktopLyricOrientation": {
+      "label": "排列方向",
+      "description": "切换桌面歌词横排或竖排显示",
+      "horizontal": "横排",
+      "vertical": "竖排"
+    },
+    "desktopLyricFontSize": {
+      "label": "字号",
+      "description": "桌面歌词的文字大小（像素）"
+    },
+    "desktopLyricFontWeight": {
+      "label": "字重",
+      "description": "桌面歌词的文字粗细"
+    },
+    "desktopLyricDoubleLine": {
+      "label": "双行显示",
+      "description": "同时显示当前歌词与翻译或下一行"
+    },
+    "desktopLyricShowTranslation": {
+      "label": "显示翻译",
+      "description": "双行模式下优先显示翻译"
+    },
+    "desktopLyricAlign": {
+      "label": "对齐方式",
+      "description": "桌面歌词的文本对齐方式",
+      "left": "左对齐",
+      "center": "居中",
+      "right": "右对齐",
+      "justify": "两端对齐"
+    },
+    "desktopLyricWordByWord": {
+      "label": "逐字高亮",
+      "description": "按歌词逐字时间渲染高亮"
+    },
+    "desktopLyricPlayedColor": {
+      "label": "已播放颜色",
+      "description": "桌面歌词已播放部分的文字颜色"
+    },
+    "desktopLyricUnplayedColor": {
+      "label": "未播放颜色",
+      "description": "桌面歌词未播放部分的文字颜色"
+    },
+    "desktopLyricStrokeColor": {
+      "label": "描边颜色",
+      "description": "桌面歌词的文字描边颜色"
+    },
+    "desktopLyricBackgroundMask": {
+      "label": "文字背景遮罩",
+      "description": "为歌词文字添加半透明背景"
+    },
+    "desktopLyricBackgroundMaskColor": {
+      "label": "遮罩颜色",
+      "description": "歌词文字背景遮罩的颜色"
+    },
+    "desktopLyricAlwaysShowSongInfo": {
+      "label": "常驻歌曲信息",
+      "description": "不悬停时也显示歌曲名与歌手"
+    },
+    "desktopLyricAnimation": {
+      "label": "切换动画",
+      "description": "歌词行切换时播放过渡动画"
+    },
+    "desktopLyricAlwaysOnTop": {
+      "label": "始终置顶",
+      "description": "桌面歌词窗口始终保持在最前"
+    },
+    "desktopLyricLocked": {
+      "label": "锁定窗口",
+      "description": "锁定后不可拖动，鼠标可穿透"
+    },
     "inactiveAlpha": {
       "label": "非激活行透明度",
       "description": "非当前行的基础透明度"
@@ -1188,6 +1263,10 @@
     "ambientFx": {
       "label": "氛围光效强度",
       "description": "极光、频谱与呼吸光晕的整体强度（墨极光）"
+    },
+    "seamlessTransition": {
+      "label": "共享元素过渡",
+      "description": "页面之间与播放页展开收起时使用封面无缝过渡"
     },
     "sidebarCollapsed": {
       "label": "折叠侧边栏",

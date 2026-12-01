@@ -17,14 +17,11 @@ const state = (mode: LifecycleState["mode"], taskbarLyricEnabled = false): Lifec
 describe("窗口生命周期三态迁移", () => {
   beforeEach(resetLifecycleModeForTests);
 
-  it("最小化按任务栏歌词开关进入对应状态", () => {
-    assert.deepEqual(
-      transitionLifecycleState(state("full"), "minimize"),
-      state("minimizedWithoutLyric"),
-    );
+  it("最小化不再切换生命周期状态", () => {
+    assert.deepEqual(transitionLifecycleState(state("full"), "minimize"), state("full"));
     assert.deepEqual(
       transitionLifecycleState(state("full", true), "minimize"),
-      state("minimizedWithLyric", true),
+      state("full", true),
     );
   });
 

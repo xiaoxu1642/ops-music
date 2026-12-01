@@ -53,9 +53,8 @@ export const transitionLifecycleState = (
     return { mode: "full", taskbarLyricEnabled: current.taskbarLyricEnabled };
   }
 
-  if (current.mode === "tray") return current;
-  const mode = current.taskbarLyricEnabled ? "minimizedWithLyric" : "minimizedWithoutLyric";
-  return current.mode === mode ? current : { ...current, mode };
+  // minimize 不再进入两态；两态仅保留为历史兼容，不再由此事件产生
+  return current;
 };
 
 /**

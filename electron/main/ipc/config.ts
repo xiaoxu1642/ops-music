@@ -11,7 +11,13 @@ import {
   setPreampGain,
   setExclusiveMode,
 } from "@main/services/engine";
-import { setTaskbarProgress, applyTaskbarLyricLayout } from "@main/window";
+import {
+  setTaskbarProgress,
+  applyTaskbarLyricLayout,
+  applyDesktopLyricLock,
+  applyDesktopLyricAlwaysOnTop,
+  applyDesktopLyricLayout,
+} from "@main/window";
 import { broadcast } from "@main/utils/broadcast";
 import { isWin } from "@main/utils/config";
 import { setTaskbarThumbnailEnabled } from "@main/services/thumbnail";
@@ -23,6 +29,19 @@ import { setTaskbarThumbnailEnabled } from "@main/services/thumbnail";
  */
 const applyConfigChange = (keyPath: string, value: unknown): void => {
   switch (keyPath) {
+    case "desktopLyric.locked":
+      applyDesktopLyricLock(value as boolean);
+      break;
+    case "desktopLyric.alwaysOnTop":
+      applyDesktopLyricAlwaysOnTop(value as boolean);
+      break;
+    case "desktopLyric.orientation":
+    case "desktopLyric.fontSize":
+      applyDesktopLyricLayout(
+        store.get("desktopLyric.orientation"),
+        store.get("desktopLyric.fontSize"),
+      );
+      break;
     case "media.systemMediaControls":
       value ? enableMedia() : disableMedia();
       break;
@@ -68,10 +87,17 @@ const applyConfigChange = (keyPath: string, value: unknown): void => {
   if (isWin && keyPath.startsWith("taskbarLyric.")) {
     broadcast("taskbarLyric:configChange", store.get("taskbarLyric"));
   }
+  if (keyPath.startsWith("desktopLyric.")) {
+    broadcast("desktopLyric:configChange", store.get("desktopLyric"));
+  }
 };
 
 /** 重置后需要按默认值重新应用运行态副作用的配置路径（与 applyConfigChange 覆盖面一致） */
 const RESET_EFFECT_PATHS: ConfigPath[] = [
+  "desktopLyric.locked",
+  "desktopLyric.alwaysOnTop",
+  "desktopLyric.orientation",
+  "desktopLyric.fontSize",
   "media.systemMediaControls",
   "player.loudnessNormalization",
   "player.equalizer.enabled",

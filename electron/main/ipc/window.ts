@@ -1,6 +1,14 @@
 import { app, ipcMain } from "electron";
 import { isWin } from "@main/utils/config";
 import {
+  createDesktopLyricWindow,
+  toggleDesktopLyricWindow,
+  closeDesktopLyricWindow,
+  getDesktopLyricWindow,
+  applyDesktopLyricLayout,
+  moveDesktopLyricWindow,
+  saveDesktopLyricState,
+  setDesktopLyricControlRects,
   toggleTaskbarLyricWindow,
   closeTaskbarLyricWindow,
   getTaskbarLyricWindow,
@@ -12,7 +20,9 @@ import {
   toggleFullscreenMainWindow,
   isMainWindowFullscreen,
   hideMainWindow,
+  toggleMainWindowFromDesktopLyric,
 } from "@main/window";
+import { playerControl } from "@main/services/playerControl";
 import {
   applyLifecycleEvent,
   getCurrentLifecycleMode,
@@ -21,6 +31,33 @@ import {
 
 /** 窗口管理 IPC */
 export const registerWindowIpc = (): void => {
+  ipcMain.handle("window:toggleDesktopLyric", () => toggleDesktopLyricWindow());
+  ipcMain.handle("window:openDesktopLyric", () => {
+    createDesktopLyricWindow();
+  });
+  ipcMain.handle("window:closeDesktopLyric", () => closeDesktopLyricWindow());
+  ipcMain.handle("window:isDesktopLyricOpen", () => !!getDesktopLyricWindow());
+  ipcMain.handle("desktopLyric:setLayout", (_event, orientation, fixedSize: number) => {
+    applyDesktopLyricLayout(orientation, fixedSize);
+  });
+  ipcMain.on("desktopLyric:move", (_event, x: number, y: number) => {
+    moveDesktopLyricWindow(x, y);
+  });
+  ipcMain.on("desktopLyric:saveState", () => saveDesktopLyricState());
+  ipcMain.on(
+    "desktopLyric:reportControls",
+    (_event, rects: Array<{ x: number; y: number; width: number; height: number }>) => {
+      setDesktopLyricControlRects(rects);
+    },
+  );
+  ipcMain.handle("desktopLyric:toggleMainWindow", () => toggleMainWindowFromDesktopLyric());
+  ipcMain.on("desktopLyric:playerAction", (_event, action: "play" | "pause" | "next" | "prev") => {
+    if (action === "play") playerControl.play();
+    else if (action === "pause") playerControl.pause();
+    else if (action === "next") playerControl.next();
+    else if (action === "prev") playerControl.prev();
+  });
+
   // 任务栏歌词仅在 Windows 注册
   if (isWin) {
     // 切换任务栏歌词窗口

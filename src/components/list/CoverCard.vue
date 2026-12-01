@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CoverItem } from "@/types/artist";
 import artistFallback from "@/assets/images/artist.jpg";
+import { captureCover } from "@/services/coverTransition";
 
 export interface CoverCardProps {
   /** 卡片数据 */
@@ -18,7 +19,16 @@ const props = withDefaults(defineProps<CoverCardProps>(), {
   rounded: "rounded-xl",
 });
 
-defineEmits<{ click: [] }>();
+const emit = defineEmits<{ click: [] }>();
+
+/** 稳定的封面标识：页面重新挂载后仍能匹配，不能用组件实例 ID */
+const coverKey = computed(() => `${props.type}:${props.item.id}`);
+
+/** 记录封面后分发点击，由实际目标路由决定是否启用共享过渡 */
+const handleClick = (): void => {
+  captureCover(props.item, coverKey.value);
+  emit("click");
+};
 
 const coverRounded = computed(() => (props.type === "artist" ? "rounded-full" : props.rounded));
 const actualFallback = computed(() => (props.type === "artist" ? artistFallback : props.fallback));
@@ -28,11 +38,12 @@ const actualFallback = computed(() => (props.type === "artist" ? artistFallback 
   <div
     class="cursor-pointer group rounded-xl transition-colors duration-300"
     :class="type !== 'artist' ? 'hover:bg-primary/10' : ''"
-    @click="$emit('click')"
+    @click="handleClick"
   >
     <!-- 封面 -->
     <div class="relative overflow-hidden group-hover:will-change-transform" :class="coverRounded">
       <SImg
+        :data-cover-key="coverKey"
         :src="item.cover"
         :fallback="actualFallback"
         :alt="item.title"

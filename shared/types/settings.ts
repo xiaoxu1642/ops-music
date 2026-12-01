@@ -59,6 +59,48 @@ export interface MediaSettings {
   systemMediaControls: boolean;
 }
 
+/** 桌面歌词对齐方式 */
+export type DesktopLyricAlign = "left" | "center" | "right" | "justify";
+
+/** 桌面歌词排列方向 */
+export type DesktopLyricOrientation = "horizontal" | "vertical";
+
+/** 桌面歌词配置 */
+export interface DesktopLyricSettings {
+  /** 排列方向 */
+  orientation: DesktopLyricOrientation;
+  /** 字号 */
+  fontSize: number;
+  /** 字重 */
+  fontWeight: number;
+  /** 已播放颜色 */
+  playedColor: string;
+  /** 未播放颜色 */
+  unplayedColor: string;
+  /** 描边颜色 */
+  strokeColor: string;
+  /** 双行显示 */
+  doubleLine: boolean;
+  /** 显示翻译 */
+  showTranslation: boolean;
+  /** 对齐方式 */
+  align: DesktopLyricAlign;
+  /** 逐字高亮 */
+  wordByWord: boolean;
+  /** 文本背景遮罩 */
+  backgroundMask: boolean;
+  /** 文本背景遮罩颜色 */
+  backgroundMaskColor: string;
+  /** 常驻显示歌曲信息 */
+  alwaysShowSongInfo: boolean;
+  /** 歌词行切换动画 */
+  animation: boolean;
+  /** 窗口始终置顶 */
+  alwaysOnTop: boolean;
+  /** 锁定窗口 */
+  locked: boolean;
+}
+
 /** 任务栏歌词位置模式 */
 export type TaskbarLyricPosition = "auto" | "left" | "right";
 
@@ -168,9 +210,19 @@ export interface TaskbarLyricWindowState {
   visible: boolean;
 }
 
+/** 桌面歌词窗口几何 */
+export interface DesktopLyricWindowState {
+  width: number;
+  height: number;
+  x: number | null;
+  y: number | null;
+  visible: boolean;
+}
+
 /** 窗口几何状态 */
 export interface WindowStates {
   main: MainWindowState;
+  desktopLyric: DesktopLyricWindowState;
   taskbarLyric: TaskbarLyricWindowState;
 }
 
@@ -200,6 +252,8 @@ export interface SystemConfig {
   media: MediaSettings;
   /** 音乐库配置 */
   library: LibrarySettings;
+  /** 桌面歌词配置 */
+  desktopLyric: DesktopLyricSettings;
   /** 任务栏歌词配置（仅 Windows） */
   taskbarLyric: TaskbarLyricSettings;
   /** 在线歌词服务配置 */

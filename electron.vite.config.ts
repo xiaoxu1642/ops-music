@@ -80,6 +80,7 @@ export default defineConfig({
       rollupOptions: {
         input: {
           index: resolve(__dirname, "index.html"),
+          "desktop-lyric": resolve(__dirname, "windows/desktop-lyric/index.html"),
           "taskbar-lyric": resolve(__dirname, "windows/taskbar-lyric/index.html"),
         },
         output: {

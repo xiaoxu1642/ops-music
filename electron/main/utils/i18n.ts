@@ -9,6 +9,8 @@ interface MainMessages {
   sequential: string;
   repeatList: string;
   repeatOne: string;
+  openDesktopLyric: string;
+  closeDesktopLyric: string;
   openTaskbarLyric: string;
   closeTaskbarLyric: string;
   quit: string;
@@ -26,6 +28,8 @@ const messages: MainMessages = {
   sequential: "顺序播放",
   repeatList: "列表循环",
   repeatOne: "单曲循环",
+  openDesktopLyric: "开启桌面歌词",
+  closeDesktopLyric: "关闭桌面歌词",
   openTaskbarLyric: "开启任务栏歌词",
   closeTaskbarLyric: "关闭任务栏歌词",
   quit: "退出",

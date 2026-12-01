@@ -104,6 +104,7 @@ export const useSettingsStore = defineStore(
     const appearance = reactive<AppearanceSettings>({
       layoutMode: "floating",
       routeTransition: "fade",
+      seamlessTransition: false,
       ambientFx: 1,
       sidebarCollapsed: false,
       sidebarPlaylistCover: false,
@@ -207,6 +208,9 @@ export const useSettingsStore = defineStore(
     /** 系统配置 - 传递主进程 */
     const system = reactive<SystemConfig>(structuredClone(defaultSystemConfig));
 
+    /** 桌面歌词窗口是否打开；由主进程广播 */
+    const isDesktopLyricOpen = ref(false);
+
     /** 任务栏歌词窗口是否打开；由主进程广播 */
     const isTaskbarLyricOpen = ref(false);
 
@@ -245,6 +249,14 @@ export const useSettingsStore = defineStore(
 
     /** IPC 订阅取消回调集合 */
     const unsubscribers: Array<() => void> = [
+      // 订阅桌面歌词配置变化：歌词窗口内锁定/置顶操作回流到设置页
+      window.api.desktopLyric.onConfigChange((next) => {
+        Object.assign(system.desktopLyric, next as object);
+      }),
+      // 订阅桌面歌词窗口开关状态
+      window.api.window.onDesktopLyricVisibilityChange((open) => {
+        isDesktopLyricOpen.value = open;
+      }),
       // 订阅任务栏歌词窗口开关状态
       window.api.window.onTaskbarLyricVisibilityChange((open) => {
         isTaskbarLyricOpen.value = open;
@@ -257,6 +269,12 @@ export const useSettingsStore = defineStore(
     });
 
     // 拉取窗口初始开关状态
+    window.api.window
+      .isDesktopLyricOpen()
+      .then((open) => {
+        isDesktopLyricOpen.value = open;
+      })
+      .catch(() => {});
     window.api.window
       .isTaskbarLyricOpen()
       .then((open) => {
@@ -298,6 +316,7 @@ export const useSettingsStore = defineStore(
       preset,
       lyric,
       system,
+      isDesktopLyricOpen,
       isTaskbarLyricOpen,
       syncSystem,
       setSystem,

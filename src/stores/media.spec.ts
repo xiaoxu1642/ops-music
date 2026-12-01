@@ -21,11 +21,16 @@ import { useSettingsStore } from "@/stores/settings";
 
 const mockWindowApi = {
   window: {
+    onDesktopLyricVisibilityChange: vi.fn(() => () => {}),
+    isDesktopLyricOpen: vi.fn().mockResolvedValue(false),
     onTaskbarLyricVisibilityChange: vi.fn(() => () => {}),
     isTaskbarLyricOpen: vi.fn().mockResolvedValue(false),
   },
   nowPlaying: {
     update: vi.fn(),
+  },
+  desktopLyric: {
+    onConfigChange: vi.fn(() => () => {}),
   },
 };
 

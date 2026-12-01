@@ -8,7 +8,7 @@ import {
 import { dirname, extname, isAbsolute, resolve, sep } from "node:path";
 import { app, ipcMain, nativeImage, powerMonitor } from "electron";
 import { createHash } from "node:crypto";
-import { isWindowPresentable, sendToMain } from "@main/utils/broadcast";
+import { clearPendingMainEvents, isWindowPresentable, sendToMain } from "@main/utils/broadcast";
 import { readFileAutoEncoding } from "@main/utils/encoding";
 import { toCacheUrl } from "@main/utils/protocol";
 import { toMs } from "@main/utils/time";
@@ -1066,5 +1066,6 @@ export const registerPlayerIpc = (): void => {
   app.on("before-quit", () => {
     stopDeviceMonitoring();
     releasePowerBlocker();
+    clearPendingMainEvents();
   });
 };

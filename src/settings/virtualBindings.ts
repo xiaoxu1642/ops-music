@@ -12,6 +12,16 @@ export interface VirtualBinding {
 
 /** 虚拟绑定 */
 export const virtualBindings: Record<string, VirtualBinding> = {
+  /** 桌面歌词窗口 */
+  isDesktopLyricOpen: {
+    get: () => useSettingsStore().isDesktopLyricOpen,
+    set: (v) => {
+      const store = useSettingsStore();
+      if (v === store.isDesktopLyricOpen) return;
+      const action = v ? window.api.window.openDesktopLyric : window.api.window.closeDesktopLyric;
+      void action().catch(() => {});
+    },
+  },
   /** 任务栏歌词窗口 */
   isTaskbarLyricOpen: {
     get: () => useSettingsStore().isTaskbarLyricOpen,

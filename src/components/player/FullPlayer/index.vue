@@ -16,6 +16,7 @@ import { useFavorite } from "@/composables/useFavorite";
 import { useDownload, buildDownloadQualityItems } from "@/composables/useDownload";
 import { usePlaylistPicker } from "@/composables/usePlaylistPicker";
 import { useImmersiveMode } from "@/composables/useImmersiveMode";
+import { playerTransitionActive, setPlayerExpanded } from "@/services/playerTransition";
 import { useTimeFormat } from "@/composables/useTimeFormat";
 import { useProgressLyric } from "@/composables/useProgressLyric";
 import Lyrics from "@/components/player/Lyrics/index.vue";
@@ -207,7 +208,7 @@ const onDownloadSelect = (key: string): void => {
 };
 
 const collapse = (): void => {
-  isPlayerExpanded.value = false;
+  setPlayerExpanded(false);
 };
 
 const onSeekDragEnd = (value: number): void => {
@@ -243,6 +244,7 @@ const showComments = (): void => {
 <template>
   <Teleport to="body">
     <Transition
+      :css="!playerTransitionActive"
       enter-active-class="transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.3,1)]"
       leave-active-class="transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.3,1)]"
       enter-from-class="translate-y-full"

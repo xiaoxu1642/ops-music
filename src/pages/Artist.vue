@@ -9,6 +9,7 @@ import { fetchArtistSongs } from "@/apis/artist/netease";
 import { navigateToAlbum } from "@/utils/navigate";
 import SongList from "@/components/list/SongList.vue";
 import { formatTime } from "@/utils/time";
+import { coverTransitionActive, getCoverPreview } from "@/services/coverTransition";
 import * as player from "@/core/player";
 import artistFallback from "@/assets/images/artist.jpg";
 import IconLucideDisc3 from "~icons/lucide/disc-3";
@@ -35,6 +36,13 @@ const source = route.params.source as TrackSource;
 const id = route.params.id as string;
 
 const artist = shallowRef<ArtistProfile | null>(null);
+const preview = getCoverPreview(route.fullPath);
+const artistName = computed(() => artist.value?.name ?? preview?.title);
+const coverSource = computed(() =>
+  coverTransitionActive.value && preview
+    ? preview.cover
+    : (artist.value?.avatar ?? preview?.cover ?? fallbackTrackCover.value),
+);
 /** 正在加载 */
 const loading = ref(false);
 /** 错误信息 */
@@ -221,9 +229,10 @@ const albumItems = computed<CoverItem[]>(() => {
       <div class="flex mt-2" :class="collapsed ? 'gap-3 mb-3' : 'gap-5 mb-4'">
         <!-- 头像 -->
         <SImg
-          :src="artist.avatar ?? fallbackTrackCover"
+          :src="coverSource"
           :fallback="artistFallback"
-          :alt="artist.name"
+          :alt="artistName"
+          data-cover-hero
           class="shrink-0 rounded-full"
           :class="collapsed ? 'size-20' : 'size-40'"
         />
@@ -234,7 +243,7 @@ const albumItems = computed<CoverItem[]>(() => {
               class="font-bold text-on-surface truncate lh-normal"
               :class="collapsed ? 'text-xl' : 'text-3xl'"
             >
-              {{ artist.name }}
+              {{ artistName }}
             </h1>
             <div class="grid" :class="collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'">
               <div

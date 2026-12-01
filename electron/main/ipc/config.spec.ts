@@ -8,6 +8,9 @@ const mocks = vi.hoisted(() => ({
   replaceAll: vi.fn(),
   broadcast: vi.fn(),
   applyTaskbarLyricLayout: vi.fn(),
+  applyDesktopLyricLock: vi.fn(),
+  applyDesktopLyricAlwaysOnTop: vi.fn(),
+  applyDesktopLyricLayout: vi.fn(),
   setTaskbarProgress: vi.fn(),
   enableMedia: vi.fn(),
   disableMedia: vi.fn(),
@@ -46,6 +49,9 @@ vi.mock("@main/services/engine", () => ({
 }));
 vi.mock("@main/window", () => ({
   applyTaskbarLyricLayout: mocks.applyTaskbarLyricLayout,
+  applyDesktopLyricLock: mocks.applyDesktopLyricLock,
+  applyDesktopLyricAlwaysOnTop: mocks.applyDesktopLyricAlwaysOnTop,
+  applyDesktopLyricLayout: mocks.applyDesktopLyricLayout,
   setTaskbarProgress: mocks.setTaskbarProgress,
 }));
 vi.mock("@main/services/thumbnail", () => ({

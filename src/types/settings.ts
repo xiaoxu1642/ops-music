@@ -253,6 +253,8 @@ export interface AppearanceSettings {
   layoutMode: LayoutMode;
   /** 路由切换动效 */
   routeTransition: RouteTransition;
+  /** 页面之间的共享元素过渡 */
+  seamlessTransition: boolean;
   /** 氛围光效总强度（0–1，驱动 --s-fx：极光/频谱/呼吸光晕） */
   ambientFx: number;
   /** 侧边栏折叠 */

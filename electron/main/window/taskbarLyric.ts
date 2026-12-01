@@ -535,7 +535,10 @@ export const createTaskbarLyricWindow = (): BrowserWindow | null => {
   // 创建即接管：播种播放态、订阅播放变化并开始悬停轮询
   startNowPlayingWatch();
   startHoverPoll();
-  startTaskbarLyricAutoClose({ onAutoClose: handleTaskbarLyricAutoClose });
+  startTaskbarLyricAutoClose({
+    sessionId: "taskbar-lyric",
+    onAutoClose: handleTaskbarLyricAutoClose,
+  });
 
   taskbarLyricWindow.once("ready-to-show", () => {
     const win = taskbarLyricWindow;
@@ -570,7 +573,7 @@ export const createTaskbarLyricWindow = (): BrowserWindow | null => {
     // 生命周期随窗口终了：停止轮询/计时与新播放订阅，清空状态机
     stopHoverPoll();
     stopNowPlayingWatch();
-    stopTaskbarLyricAutoClose();
+    stopTaskbarLyricAutoClose("taskbar-lyric");
     clearPauseCollapseTimer();
     pauseCollapse = createPauseCollapseState(false);
     cleanupWatchers();

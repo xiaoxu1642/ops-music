@@ -15,11 +15,11 @@ type LegacyRecord = Record<string, unknown>;
 const asLegacy = (value: unknown): LegacyRecord => value as LegacyRecord;
 
 /** 已退役的顶层配置 */
-const RETIRED_ROOT_KEYS = ["lastfm", "externalApi", "streaming", "desktopLyric", "dynamicIsland"];
+const RETIRED_ROOT_KEYS = ["lastfm", "externalApi", "streaming", "dynamicIsland"];
 /** 已退役的 system 子项 */
 const RETIRED_SYSTEM_KEYS = ["networkProxy", "neteaseRealIp", "kugouLoginVersion"];
 /** 已退役窗口的状态存档项 */
-const RETIRED_WINDOW_STATE_KEYS = ["desktopLyric", "dynamicIsland"];
+const RETIRED_WINDOW_STATE_KEYS = ["dynamicIsland"];
 /** 已退役的独立文件，历史上直接写在配置目录下 */
 const RETIRED_FILES = ["streaming.json", "lastfm.json", "ai-models.json"];
 

@@ -9,6 +9,7 @@ import { useCollectionSubscribe } from "@/composables/collection/useCollectionSu
 import { usePlaylistManage } from "@/composables/collection/usePlaylistManage";
 import SongList from "@/components/list/SongList.vue";
 import { formatTime } from "@/utils/time";
+import { coverTransitionActive, getCoverPreview } from "@/services/coverTransition";
 import * as player from "@/core/player";
 import IconLucidePencil from "~icons/lucide/pencil";
 import IconLucideTrash2 from "~icons/lucide/trash-2";
@@ -30,6 +31,12 @@ const type = route.params.type as CollectionType;
 const id = route.params.id as string;
 
 const collection = shallowRef<Collection | null>(null);
+const preview = getCoverPreview(route.fullPath);
+const coverSource = computed(() =>
+  coverTransitionActive.value && preview
+    ? preview.cover
+    : (collection.value?.cover ?? preview?.cover),
+);
 /** 正在加载 */
 const loading = ref(false);
 /** 错误信息 */
@@ -246,8 +253,9 @@ onBeforeUnmount(() => {
       <div class="flex mt-2" :class="collapsed ? 'gap-3' : 'gap-5'">
         <!-- 封面 -->
         <SImg
-          :src="collection.cover"
-          :alt="collection.title"
+          :src="coverSource"
+          :alt="collection?.title ?? preview?.title"
+          data-cover-hero
           class="rounded-xl shrink-0"
           :class="collapsed ? 'size-20' : 'size-40'"
         />

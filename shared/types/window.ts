@@ -1,4 +1,4 @@
-import type { TaskbarLyricSettings } from "./settings";
+import type { DesktopLyricSettings, TaskbarLyricSettings } from "./settings";
 
 /** 主窗口生命周期运行模式 */
 export type LifecycleMode = "full" | "minimizedWithLyric" | "minimizedWithoutLyric" | "tray";
@@ -12,7 +12,7 @@ export interface LifecycleState {
 }
 
 /** 任务栏歌词自动关闭原因 */
-export type TaskbarLyricAutoCloseReason = "fullscreen" | "paused";
+export type TaskbarLyricAutoCloseReason = "fullscreen" | "paused" | "desktopLyricPaused";
 
 /** 任务栏歌词自动关闭推送负载 */
 export interface TaskbarLyricAutoClosePayload {
@@ -21,6 +21,16 @@ export interface TaskbarLyricAutoClosePayload {
 
 /** 窗口管理 API */
 export interface WindowApi {
+  /** 切换桌面歌词窗口 */
+  toggleDesktopLyric: () => Promise<boolean>;
+  /** 打开桌面歌词窗口 */
+  openDesktopLyric: () => Promise<void>;
+  /** 关闭桌面歌词窗口 */
+  closeDesktopLyric: () => Promise<void>;
+  /** 查询桌面歌词窗口是否打开 */
+  isDesktopLyricOpen: () => Promise<boolean>;
+  /** 订阅桌面歌词窗口开关状态 */
+  onDesktopLyricVisibilityChange: (callback: (open: boolean) => void) => () => void;
   /** 切换任务栏歌词窗口 */
   toggleTaskbarLyric: () => Promise<boolean>;
   /** 关闭任务栏歌词窗口 */
@@ -89,3 +99,26 @@ export interface TaskbarLyricApi {
   /** 上报内容需要的实际窗口宽度 */
   setContentWidth: (width: number) => void;
 }
+
+/** 桌面歌词 API */
+export interface DesktopLyricApi {
+  /** 切换主界面显示/最小化到任务栏 */
+  toggleMainWindow: () => Promise<void>;
+  /** 直接控制播放，不依赖主界面渲染层 */
+  playerAction: (action: "play" | "pause" | "next" | "prev") => void;
+  /** 订阅配置变化 */
+  onConfigChange: (callback: (config: DesktopLyricSettings) => void) => () => void;
+  /** 根据排列方向更新窗口锁定边尺寸 */
+  setLayout: (orientation: DesktopLyricOrientation, fixedSize: number) => Promise<void>;
+  /** 拖拽移动窗口 */
+  move: (x: number, y: number) => void;
+  /** 拖拽结束后保存窗口状态 */
+  saveState: () => void;
+  /** 订阅悬停态变化 */
+  onHoverChange: (callback: (hovered: boolean) => void) => () => void;
+  /** 上报锁定态需要接收鼠标的按钮矩形 */
+  reportControls: (rects: Array<{ x: number; y: number; width: number; height: number }>) => void;
+}
+
+/** 桌面歌词排列方向 */
+export type DesktopLyricOrientation = "horizontal" | "vertical";
