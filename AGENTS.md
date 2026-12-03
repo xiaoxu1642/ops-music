@@ -1,6 +1,6 @@
 # AGENTS.md
 
-改代码前先看 `.birdview/architecture.html` 和 `.birdview/architecture.json`。
+改代码前先看架构快照 `.archify/architecture-opsmusic-20261122-163000/opsmusic-architecture.html`（`.birdview/` 当前不存在；`.archify/` 下取最新 `architecture-*`）。
 
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
@@ -41,7 +41,7 @@ The development shell is Git Bash on Windows. Write all terminal commands in bas
 
 ### Native Modules (Rust + NAPI-RS)
 
-Four `.node` modules in `native/`, built via `scripts/build-native.ts`, lazy-loaded by `electron/main/utils/nativeLoader.ts`. NAPI-RS auto-generates `index.d.ts`, imported via path aliases `@splayer/audio-engine`, `@splayer/media-ctrl`, `@splayer/taskbar-lyric`.
+Five `.node` modules in `native/` (audio-engine / media-ctrl / taskbar-lyric / taskbar-thumbnail / opencc), built via `scripts/build-native.ts`, lazy-loaded by `electron/main/utils/nativeLoader.ts` (6 个加载点，taskbar-lyric 被 `taskbarLyric.ts` 与 `taskbarLyricAutoClose.ts` 各加载一次). NAPI-RS auto-generates `index.d.ts`, imported via path aliases `@splayer/audio-engine`, `@splayer/media-ctrl`, `@splayer/taskbar-lyric`, `@splayer/taskbar-thumbnail`, `@splayer/opencc`.
 
 - `audio-engine` — `ffmpeg_audio` decode (static FFmpeg) + rodio playback + FFT + cover extraction. URLs wrapped as `Read + Seek` via `ffmpeg_audio::HttpAudioSource` (using `HttpCancelHandle` for cancellation/reset) — TLS handled in Rust (`reqwest` + `rustls`), cross-platform with no system deps. Pushes events (state/position/ended/outputStalled) via ThreadsafeFunction. Has load_token race protection and an `HttpCancelHandle` handle injected into `HttpAudioSource` for instant stop and reset.
 - `media-ctrl` — Cross-platform system media controls (Windows SMTC / Linux MPRIS / macOS MPNowPlaying).
@@ -126,6 +126,8 @@ Renderer uses `vue-i18n` with a single Chinese locale `src/i18n/locales/zh-CN.js
 @splayer/audio-engine  → native/audio-engine    (main)
 @splayer/media-ctrl    → native/media-ctrl      (main)
 @splayer/taskbar-lyric → native/taskbar-lyric   (main)
+@splayer/taskbar-thumbnail → native/taskbar-thumbnail (main)
+@splayer/opencc        → native/opencc           (main)
 ```
 
 ## Conventions
@@ -202,7 +204,7 @@ such as `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `style
 
 ## 收口基线与开工检查
 
-- 改代码前先看 `.birdview/architecture.html` 和 `architecture.json`。
+- 改代码前先看架构快照 `.archify/architecture-opsmusic-20261122-163000/opsmusic-architecture.html`。
 - baseline 路径：`.agent/baseline.json`；校验脚本路径：`scripts/verify-baseline.sh`。
 - 开工：实质性代码/配置任务开始时先用 Git Bash 运行 `scripts/verify-baseline.sh`；通过则复用收口基线开工，不无脑跑 `cargo check` / 全量编译 / 全量测试，不重算基线。
 - 允许重新验证/重算：校验失败、基线缺失或损坏、任务将修改依赖/构建配置/工具链、用户明确要求。
