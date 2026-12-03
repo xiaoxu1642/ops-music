@@ -5,6 +5,20 @@ import type {
   HotkeyConfig,
   HotkeyConflict,
 } from "@shared/types/hotkey";
+import { FORCE_OFF_INAPP_ACTIONS } from "@shared/defaults/hotkeys";
+import { parseAccelerator, parsedEqual } from "@shared/utils/accelerator";
+
+/**
+ * 判断两个 accelerator 是否指向同一组合
+ * 字符串相等始终视为相同；darwin 上平台别名与显式 Cmd 指向同一物理键，按解析结果比较
+ */
+const isSameAccelerator = (a: string, b: string, platform: NodeJS.Platform): boolean => {
+  if (a === b) return true;
+  if (platform !== "darwin") return false;
+  const parsedA = parseAccelerator(a, platform);
+  const parsedB = parseAccelerator(b, platform);
+  return !!parsedA && !!parsedB && parsedEqual(parsedA, parsedB);
+};
 
 /**
  * 快捷键状态
@@ -69,11 +83,13 @@ export const useHotkeyStore = defineStore("hotkey", () => {
   const findInAppDuplicate = (
     accelerator: string,
     excludeId?: HotkeyActionId,
+    platform: NodeJS.Platform = window.api.system.platform,
   ): HotkeyActionId | null => {
     const ids = Object.keys(bindings.value) as HotkeyActionId[];
     for (const id of ids) {
       if (id === excludeId) continue;
-      if (bindings.value[id]?.inApp === accelerator) return id;
+      const accel = bindings.value[id]?.inApp;
+      if (accel && isSameAccelerator(accel, accelerator, platform)) return id;
     }
     return null;
   };
@@ -81,20 +97,46 @@ export const useHotkeyStore = defineStore("hotkey", () => {
   /**
    * 检测 global accelerator 与"其他动作"既有绑定的冲突
    * - 与另一动作 global 重复：主进程注册时会被静默跳过
-   * - 与另一动作 inApp 重复：应用聚焦时该 inApp 会被 OS 拦截而 shadow，用户会困惑
+   * - 与另一动作 inApp 重复：应用聚焦时该 inApp 会被 OS 拦截而 shadow，用户会困惑；
+   *   被 FORCE_OFF_INAPP_ACTIONS 强制停用的 inApp 不生效，不参与比较
    * 同动作自身 inApp == 新 global 不算冲突（OS 拦截后只触发一次，无副作用）
    */
   const findGlobalConflict = (
     accelerator: string,
     excludeId?: HotkeyActionId,
+    platform: NodeJS.Platform = window.api.system.platform,
   ): { id: HotkeyActionId; scope: "inApp" | "global" } | null => {
     const ids = Object.keys(bindings.value) as HotkeyActionId[];
     for (const id of ids) {
       if (id === excludeId) continue;
       const b = bindings.value[id];
       if (!b) continue;
-      if (b.global === accelerator) return { id, scope: "global" };
-      if (b.inApp === accelerator) return { id, scope: "inApp" };
+      if (b.global && isSameAccelerator(b.global, accelerator, platform)) {
+        return { id, scope: "global" };
+      }
+      if (FORCE_OFF_INAPP_ACTIONS.has(id)) continue;
+      if (b.inApp && isSameAccelerator(b.inApp, accelerator, platform)) {
+        return { id, scope: "inApp" };
+      }
+    }
+    return null;
+  };
+
+  /**
+   * 检测新 inApp 与"其他动作已启用 global"的冲突
+   * 只补 darwin 上平台别名与显式 Cmd 的重合；同动作自身绑定豁免，关闭全局时不检查
+   */
+  const findInAppGlobalConflict = (
+    accelerator: string,
+    excludeId?: HotkeyActionId,
+    platform: NodeJS.Platform = window.api.system.platform,
+  ): HotkeyActionId | null => {
+    if (platform !== "darwin" || !globalEnabled.value) return null;
+    const ids = Object.keys(bindings.value) as HotkeyActionId[];
+    for (const id of ids) {
+      if (id === excludeId) continue;
+      const accel = bindings.value[id]?.global;
+      if (accel && isSameAccelerator(accel, accelerator, platform)) return id;
     }
     return null;
   };
@@ -110,5 +152,6 @@ export const useHotkeyStore = defineStore("hotkey", () => {
     probe,
     findInAppDuplicate,
     findGlobalConflict,
+    findInAppGlobalConflict,
   };
 });

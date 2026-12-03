@@ -966,7 +966,7 @@ export const registerPlayerIpc = (): void => {
               if (seq !== loadSeq || inst !== getPlayer()) return;
               mediaService.setTimeline({
                 currentMs: targetMs,
-                totalMs: toMs(inst.getDuration()),
+                totalMs: toDisplayDurationMs(toMs(inst.getDuration())),
                 seeked: true,
               });
             });

@@ -1348,6 +1348,7 @@
     },
     "neteaseDailySignPanel": {
       "title": "签到状态",
+      "label": "签到状态",
       "loggedIn": "已登录网易云",
       "loggedOut": "未登录，请先在网易云登录",
       "disabled": "已关闭",

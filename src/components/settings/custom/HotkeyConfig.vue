@@ -16,6 +16,7 @@ defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
 const hotkey = useHotkeyStore();
+const platform = window.api.system.platform;
 
 /** 按 id 前缀分组（跳过本版本退役的动作） */
 const groupedActions = computed(() => {
@@ -61,20 +62,32 @@ const labelOf = (id: HotkeyActionId): string => {
 const recorder = useHotkeyRecorder({
   // 避免单键（如 A / Space）被全局占用
   requireModifier: () => recordingTarget.value?.scope === "global",
+  platform,
   onConfirm: async (accel) => {
     const target = recordingTarget.value;
     if (!target) return;
     recordingTarget.value = null;
-    /** 冲突检测：in-app 仅查同 scope 重复；global 同时查跨 scope 与 OS 占用 */
+    /** 冲突检测：in-app 查同 scope 重复与 macOS 别名跨 scope 重合；global 同时查跨 scope 与 OS 占用 */
     if (target.scope === "inApp") {
-      const dup = hotkey.findInAppDuplicate(accel, target.id);
+      const dup = hotkey.findInAppDuplicate(accel, target.id, platform);
       if (dup) {
         errorFor.value = { id: target.id, scope: "inApp", kind: "duplicate", conflictWith: dup };
         toast.error(t("settings.hotkeys.duplicateWith", { action: labelOf(dup) }));
         return;
       }
+      const conflict = hotkey.findInAppGlobalConflict(accel, target.id, platform);
+      if (conflict) {
+        errorFor.value = {
+          id: target.id,
+          scope: "inApp",
+          kind: "crossScope",
+          conflictWith: conflict,
+        };
+        toast.error(t("settings.hotkeys.crossScopeWith", { action: labelOf(conflict) }));
+        return;
+      }
     } else {
-      const conflict = hotkey.findGlobalConflict(accel, target.id);
+      const conflict = hotkey.findGlobalConflict(accel, target.id, platform);
       if (conflict) {
         const kind = conflict.scope === "global" ? "duplicate" : "crossScope";
         errorFor.value = {
@@ -169,7 +182,7 @@ const valueOf = (id: HotkeyActionId, scope: Scope): string => {
   }
   const accel = hotkey.bindings[id]?.[scope];
   if (!accel) return "";
-  return formatAccelerator(accel);
+  return formatAccelerator(accel, platform);
 };
 
 /** 获取占位符 */

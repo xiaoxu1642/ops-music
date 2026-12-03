@@ -19,6 +19,8 @@ import { eventToAccelerator } from "@shared/utils/accelerator";
 interface UseHotkeyRecorderOptions {
   /** 是否需要至少一个 modifier（global 录入设 true，避免单键被全局占用）。可传函数以按当前录入目标动态切换 */
   requireModifier?: boolean | (() => boolean);
+  /** 运行平台，决定录制出的主修饰键 token 与实时预览文案 */
+  platform?: NodeJS.Platform;
   /** 录入完成回调 */
   onConfirm: (accelerator: string) => void;
   /** 取消回调（Esc / 失焦） */
@@ -28,17 +30,23 @@ interface UseHotkeyRecorderOptions {
 }
 
 /** 录入态当前显示文案（实时反馈用户已按下的 modifier） */
-const buildLivePreview = (event: KeyboardEvent): string => {
+const buildLivePreview = (event: KeyboardEvent, platform: NodeJS.Platform): string => {
   const parts: string[] = [];
   if (event.ctrlKey) parts.push("Ctrl");
-  if (event.metaKey) parts.push("Win");
+  if (event.metaKey) parts.push(platform === "darwin" ? "Cmd" : "Win");
   if (event.altKey) parts.push("Alt");
   if (event.shiftKey) parts.push("Shift");
   return parts.join(" + ");
 };
 
 export const useHotkeyRecorder = (options: UseHotkeyRecorderOptions) => {
-  const { requireModifier = false, onConfirm, onCancel, onClear } = options;
+  const {
+    requireModifier = false,
+    platform = window.api.system.platform,
+    onConfirm,
+    onCancel,
+    onClear,
+  } = options;
 
   const isRecording = ref(false);
   const current = ref<string>("");
@@ -58,9 +66,9 @@ export const useHotkeyRecorder = (options: UseHotkeyRecorderOptions) => {
     }
 
     // 实时显示
-    current.value = buildLivePreview(event);
+    current.value = buildLivePreview(event, platform);
 
-    const accel = eventToAccelerator(event);
+    const accel = eventToAccelerator(event, platform);
     if (!accel) {
       // 仅按了 modifier，等下一个非 modifier 键
       return;

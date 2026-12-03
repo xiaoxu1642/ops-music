@@ -41,7 +41,7 @@ const recompile = (): void => {
     if (FORCE_OFF_INAPP_ACTIONS.has(id)) continue;
     const accel = store.bindings[id]?.inApp;
     if (!accel) continue;
-    const parsed = parseAccelerator(accel);
+    const parsed = parseAccelerator(accel, window.api.system.platform);
     if (parsed) next.push({ id, parsed });
   }
   compiled = next;

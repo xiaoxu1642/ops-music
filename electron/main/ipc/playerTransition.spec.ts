@@ -9,8 +9,10 @@ const mocks = vi.hoisted(() => ({
   seek: vi.fn(),
   metadata: vi.fn(),
   title: vi.fn(),
+  timeline: vi.fn(),
   prepareTransition: vi.fn(),
   cancel: vi.fn(),
+  durationSeconds: 10,
   mediaEvent: (_event: { type: string; positionMs?: number }) => {},
 }));
 vi.mock("electron", () => ({
@@ -29,7 +31,7 @@ vi.mock("@main/services/engine", () => {
     load: mocks.load,
     stop: mocks.stop,
     seek: mocks.seek,
-    getDuration: () => 10,
+    getDuration: () => mocks.durationSeconds,
     getPosition: () => 5,
     getSpeed: () => 1,
     getVolume: () => 1,
@@ -57,7 +59,7 @@ vi.mock("@main/utils/logger", () => ({
 vi.mock("@main/services/media", () => ({
   setMetadata: mocks.metadata,
   setPlayState: vi.fn(),
-  setTimeline: vi.fn(),
+  setTimeline: mocks.timeline,
   onEvent: (callback: typeof mocks.mediaEvent) => {
     mocks.mediaEvent = callback;
   },
@@ -102,6 +104,7 @@ describe("交接响应的主进程竞态保护", () => {
     vi.clearAllMocks();
     mocks.handlers.clear();
     mocks.reset.length = 0;
+    mocks.durationSeconds = 10;
     mocks.seek.mockResolvedValue(undefined);
     mocks.load.mockResolvedValue(meta);
     const { registerPlayerIpc } = await import("./player");
@@ -173,5 +176,95 @@ describe("交接响应的主进程竞态保护", () => {
   it("加载歌曲时外部窗口标题固定为 OpsMusic", async () => {
     await invoke("player:load", "next.wav", options);
     expect(mocks.title).toHaveBeenCalledWith("OpsMusic");
+  });
+});
+
+describe("系统媒体 Seek 的时间轴", () => {
+  /** 载入分轨并清掉载入阶段的引擎与时间轴调用 */
+  const loadCue = async (cueStartMs: number, cueEndMs: number) => {
+    mocks.durationSeconds = 120;
+    mocks.load.mockResolvedValue({ ...meta, duration: 120 });
+    await invoke("player:load", "cue.wav", {
+      autoPlay: false,
+      meta: {
+        id: "cue",
+        title: "Cue",
+        source: "local",
+        artists: [],
+        cueStartMs,
+        cueEndMs,
+      },
+    });
+    mocks.seek.mockClear();
+    mocks.timeline.mockClear();
+  };
+  /** 等待 Seek 的 Promise 链与时间轴提交走完 */
+  const flushSeek = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+  beforeEach(async () => {
+    vi.resetModules();
+    vi.clearAllMocks();
+    mocks.handlers.clear();
+    mocks.reset.length = 0;
+    mocks.durationSeconds = 10;
+    mocks.seek.mockResolvedValue(undefined);
+    mocks.load.mockResolvedValue(meta);
+    const { registerPlayerIpc } = await import("./player");
+    registerPlayerIpc();
+  });
+
+  it("分轨 Seek 上报分轨时长而非整轨时长", async () => {
+    await loadCue(30000, 70000);
+
+    mocks.mediaEvent({ type: "Seek", positionMs: 5000 });
+    await flushSeek();
+
+    expect(mocks.seek).toHaveBeenCalledTimes(1);
+    expect(mocks.seek).toHaveBeenCalledWith(35);
+    expect(mocks.timeline).toHaveBeenCalledTimes(1);
+    expect(mocks.timeline).toHaveBeenCalledWith({
+      currentMs: 5000,
+      totalMs: 40000,
+      seeked: true,
+    });
+  });
+
+  it("首段分轨 Seek 上报首段时长", async () => {
+    await loadCue(0, 30000);
+
+    mocks.mediaEvent({ type: "Seek", positionMs: 5000 });
+    await flushSeek();
+
+    expect(mocks.seek).toHaveBeenCalledTimes(1);
+    expect(mocks.seek).toHaveBeenCalledWith(5);
+    expect(mocks.timeline).toHaveBeenCalledTimes(1);
+    expect(mocks.timeline).toHaveBeenCalledWith({
+      currentMs: 5000,
+      totalMs: 30000,
+      seeked: true,
+    });
+  });
+
+  it("普通音频 Seek 上报整轨时长", async () => {
+    mocks.durationSeconds = 120;
+    mocks.load.mockResolvedValue({ ...meta, duration: 120 });
+    await invoke("player:load", "plain.wav", {
+      autoPlay: false,
+      meta: { id: "plain", title: "Plain", source: "local", artists: [] },
+    });
+    mocks.seek.mockClear();
+    mocks.timeline.mockClear();
+
+    mocks.mediaEvent({ type: "Seek", positionMs: 5000 });
+    await flushSeek();
+
+    expect(mocks.seek).toHaveBeenCalledTimes(1);
+    expect(mocks.seek).toHaveBeenCalledWith(5);
+    expect(mocks.timeline).toHaveBeenCalledTimes(1);
+    expect(mocks.timeline).toHaveBeenCalledWith({
+      currentMs: 5000,
+      totalMs: 120000,
+      seeked: true,
+    });
   });
 });

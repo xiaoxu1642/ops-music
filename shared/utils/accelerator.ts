@@ -88,8 +88,12 @@ const keyToCode = (token: string): string => {
 /**
  * 解析 Accelerator 字符串
  * @param accel 加速键字符串，如 "CommandOrControl+Shift+R"
+ * @param platform 运行平台，决定 CommandOrControl 映射到 Meta（darwin）还是 Ctrl
  */
-export const parseAccelerator = (accel: string): ParsedAccelerator | null => {
+export const parseAccelerator = (
+  accel: string,
+  platform: NodeJS.Platform,
+): ParsedAccelerator | null => {
   if (!accel) return null;
   const tokens = accel
     .split("+")
@@ -129,7 +133,9 @@ export const parseAccelerator = (accel: string): ParsedAccelerator | null => {
           break;
         case "commandorcontrol":
         case "cmdorctrl":
-          result.ctrl = true;
+          // 平台别名：macOS 指向 Cmd，其余平台指向 Ctrl
+          if (platform === "darwin") result.meta = true;
+          else result.ctrl = true;
           break;
       }
     } else {
@@ -186,11 +192,20 @@ export const matchParsed = (event: KeyboardEvent, parsed: ParsedAccelerator): bo
   return event.code === parsed.code;
 };
 
+/** 比较两个已解析结构是否指向同一物理组合 */
+export const parsedEqual = (a: ParsedAccelerator, b: ParsedAccelerator): boolean =>
+  a.ctrl === b.ctrl &&
+  a.meta === b.meta &&
+  a.alt === b.alt &&
+  a.shift === b.shift &&
+  a.code === b.code;
+
 /**
  * 把 Accelerator 渲染为人类可读字符串
  * @param accel Accelerator 字符串
+ * @param platform 运行平台，决定显式 Meta 系修饰键的显示文案
  */
-export const formatAccelerator = (accel: string | null): string => {
+export const formatAccelerator = (accel: string | null, platform: NodeJS.Platform): string => {
   if (!accel) return "";
   const tokens = accel
     .split("+")
@@ -200,9 +215,10 @@ export const formatAccelerator = (accel: string | null): string => {
   for (const t of tokens) {
     const lower = t.toLowerCase();
     if (lower === "commandorcontrol" || lower === "cmdorctrl") {
+      // 平台别名在所有平台统一显示为 Ctrl
       out.push("Ctrl");
     } else if (lower === "cmd" || lower === "command" || lower === "meta" || lower === "super") {
-      out.push("Win");
+      out.push(platform === "darwin" ? "Cmd" : "Win");
     } else if (lower === "ctrl" || lower === "control") {
       out.push("Ctrl");
     } else if (lower === "alt" || lower === "option") {
@@ -228,9 +244,13 @@ export const formatAccelerator = (accel: string | null): string => {
 /**
  * 从 KeyboardEvent 反推为 Accelerator 字符串
  * @param event 键盘事件
+ * @param platform 运行平台，决定主修饰键写成的 token
  * @returns null 表示当前事件不构成有效组合（如只按了 modifier 单键）
  */
-export const eventToAccelerator = (event: KeyboardEvent): string | null => {
+export const eventToAccelerator = (
+  event: KeyboardEvent,
+  platform: NodeJS.Platform,
+): string | null => {
   // modifier 单按视为未完成
   const isModifierKey =
     event.code === "ControlLeft" ||
@@ -279,8 +299,13 @@ export const eventToAccelerator = (event: KeyboardEvent): string | null => {
   };
 
   const parts: string[] = [];
-  // Ctrl 视作 CommandOrControl；Win 键（meta）独立保留，避免共按时丢 modifier
-  if (event.ctrlKey) parts.push("CommandOrControl");
+  // macOS 的物理 Control 保留显式 Ctrl，避免与 CommandOrControl 的 Cmd 语义混淆；
+  // 其余平台 Ctrl 继续写平台别名，Win 键（meta）独立保留，避免共按时丢 modifier
+  if (platform === "darwin") {
+    if (event.ctrlKey) parts.push("Ctrl");
+  } else if (event.ctrlKey) {
+    parts.push("CommandOrControl");
+  }
   if (event.metaKey) parts.push("Cmd");
   if (event.altKey) parts.push("Alt");
   if (event.shiftKey) parts.push("Shift");
