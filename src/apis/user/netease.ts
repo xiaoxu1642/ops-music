@@ -99,3 +99,24 @@ export const fetchUserLevel = async (): Promise<number | undefined> => {
   const level = body?.data?.level;
   return typeof level === "number" ? level : undefined;
 };
+
+/** 黑胶 SVIP 等级与官方徽标 */
+export interface SvipInfo {
+  /** 黑胶 SVIP 等级（1-10） */
+  level: number;
+  /** 官方等级徽标图（含等级） */
+  badgeUrl?: string;
+}
+
+/**
+ * 拉取黑胶 SVIP 等级与官方徽标
+ * @returns 非 SVIP 或接口无等级时返回 null
+ */
+export const fetchSvipInfo = async (): Promise<SvipInfo | null> => {
+  const body = await neteaseApi.vip_level();
+  const level = Number(body?.data?.userLevel?.level ?? 0);
+  if (!Number.isFinite(level) || level <= 0) return null;
+  const rawUrl = body?.data?.levelCard?.redVipWholeImageUrl;
+  const badgeUrl = typeof rawUrl === "string" ? rawUrl.replace(/^http:/, "https:") : undefined;
+  return { level, badgeUrl };
+};

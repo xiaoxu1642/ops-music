@@ -31,6 +31,7 @@ import user_playlist from "./user_playlist";
 import user_record from "./user_record";
 import record_recent_song from "./record_recent_song";
 import user_subcount from "./user_subcount";
+import vip_level from "./vip_level";
 
 // 搜索
 import cloudsearch from "./cloudsearch";
@@ -121,6 +122,7 @@ export const modules: Record<string, NeteaseModule> = {
   user_record,
   record_recent_song,
   user_subcount,
+  vip_level,
 
   cloudsearch,
   search,

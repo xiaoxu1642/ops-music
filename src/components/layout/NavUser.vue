@@ -3,6 +3,7 @@ import { useUserStore } from "@/stores/user";
 import { dialog } from "@/composables/useDialog";
 import { toast } from "@/composables/useToast";
 import { withPicSize } from "@/utils/format/netease";
+import { isSvipType, svipLevelLabel } from "@/utils/userBadge";
 import vipImg from "@/assets/images/vip.png";
 import IconLucideUserRound from "~icons/lucide/user-round";
 
@@ -19,12 +20,15 @@ onMounted(() => {
 
 const isVip = computed(() => !!user.profile?.vipType && user.profile.vipType !== 0);
 
-/** SVIP 判定与中文等级徽标文案 */
-const SVIP_LEVEL_CN = ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾"] as const;
-const isSvip = computed(() => (user.profile?.redVipLevel ?? 0) > 0);
-const svipLabel = computed(() => {
-  const lv = user.profile?.redVipLevel ?? 0;
-  return `SVIP·${SVIP_LEVEL_CN[lv - 1] ?? String(lv)}`;
+/** SVIP 判定与等级徽标 */
+const isSvip = computed(
+  () => isSvipType(user.profile?.vipType) || (user.profile?.redVipLevel ?? 0) > 0,
+);
+const svipLabel = computed(() => svipLevelLabel(user.svipInfo?.level ?? user.profile?.redVipLevel));
+const svipBadgeUrl = computed(() => user.svipInfo?.badgeUrl);
+const svipBadgeFailed = ref(false);
+watch(svipBadgeUrl, () => {
+  svipBadgeFailed.value = false;
 });
 
 const onTriggerClick = (): void => {
@@ -72,7 +76,16 @@ const handleLogout = async (): Promise<void> => {
         <span class="text-sm text-on-surface max-w-[7rem] truncate">
           {{ user.profile?.nickname || t("login.unknownUser") }}
         </span>
-        <span v-if="isSvip" class="svip-badge">{{ svipLabel }}</span>
+        <img
+          v-if="isSvip && svipBadgeUrl && !svipBadgeFailed"
+          :src="svipBadgeUrl"
+          :alt="svipLabel"
+          class="h-4 shrink-0"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          @error="svipBadgeFailed = true"
+        />
+        <span v-else-if="isSvip" class="svip-badge">{{ svipLabel }}</span>
         <img v-else-if="isVip" :src="vipImg" alt="VIP" class="h-4 shrink-0" decoding="async" />
         <IconLucideChevronDown
           :class="[
@@ -107,7 +120,16 @@ const handleLogout = async (): Promise<void> => {
         >
           Lv.{{ user.level }}
         </span>
-        <span v-if="isSvip" class="svip-badge">{{ svipLabel }}</span>
+        <img
+          v-if="isSvip && svipBadgeUrl && !svipBadgeFailed"
+          :src="svipBadgeUrl"
+          :alt="svipLabel"
+          class="h-4 shrink-0"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          @error="svipBadgeFailed = true"
+        />
+        <span v-else-if="isSvip" class="svip-badge">{{ svipLabel }}</span>
         <img v-else-if="isVip" :src="vipImg" alt="VIP" class="h-4 shrink-0" decoding="async" />
       </div>
       <span
@@ -133,14 +155,17 @@ const handleLogout = async (): Promise<void> => {
 
 <style scoped>
 .svip-badge {
-  background: linear-gradient(135deg, #f7df8e, #e8b64c 45%, #f9e7a0 70%, #d99f2c);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #33261a, #171310);
+  color: #f3d489;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  white-space: nowrap;
   line-height: 1;
+  white-space: nowrap;
 }
 </style>

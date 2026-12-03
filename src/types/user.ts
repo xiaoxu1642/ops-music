@@ -9,9 +9,9 @@ export interface UserProfile {
   avatarUrl?: string;
   backgroundUrl?: string;
   signature?: string;
-  /** 0=普通，非 0=黑胶 VIP */
+  /** 0=普通，11=黑胶 VIP，110 起=黑胶 SVIP */
   vipType?: number;
-  /** SVIP 等级（0 或缺省=非 SVIP） */
+  /** SVIP 等级（0 或缺省=非 SVIP；login_status 不返回，仅旧存档兼容） */
   redVipLevel?: number;
   gender?: number;
   province?: number;

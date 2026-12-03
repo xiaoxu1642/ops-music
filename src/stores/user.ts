@@ -13,11 +13,13 @@ import {
 import {
   fetchLikelist,
   fetchSubcount,
+  fetchSvipInfo,
   fetchUserAlbums,
   fetchUserArtists,
   fetchUserLevel,
   fetchUserPlaylistPage,
   toggleLikeSong,
+  type SvipInfo,
 } from "@/apis/user/netease";
 import {
   fetchPlaylist,
@@ -32,6 +34,7 @@ import {
 } from "@/apis/playlist/netease";
 import { subscribeAlbum } from "@/apis/album/netease";
 import { subscribeArtist } from "@/apis/artist/netease";
+import { isSvipType } from "@/utils/userBadge";
 
 /** 登录 cookie 保活间隔 */
 const REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -78,6 +81,8 @@ export const useUserStore = defineStore(
   () => {
     /** 用户基础资料 */
     const profile = ref<UserProfile | null>(null);
+    /** 黑胶 SVIP 等级与官方徽标 */
+    const svipInfo = ref<SvipInfo | null>(null);
     /** 上一次 login_refresh 时间戳（毫秒） */
     const lastRefreshAt = ref<number>(0);
     /** 上一次尝试刷新时间戳（毫秒） */
@@ -257,6 +262,7 @@ export const useUserStore = defineStore(
     /** 清除渲染端账号状态 */
     const resetAccountState = (): void => {
       profile.value = null;
+      svipInfo.value = null;
       lastRefreshAt.value = 0;
       lastRefreshAttemptAt = 0;
       clearContent();
@@ -619,6 +625,16 @@ export const useUserStore = defineStore(
       }
     };
 
+    /** 拉取黑胶 SVIP 等级与官方徽标，失败时回退会员图标 */
+    const loadSvipInfo = async (userId: number): Promise<void> => {
+      try {
+        const info = await fetchSvipInfo();
+        if (profile.value?.userId === userId) svipInfo.value = info;
+      } catch {
+        console.warn("[user] load svip info failed");
+      }
+    };
+
     /** 校验 cookie 并同步最新 profile 与用户内容 */
     const fetchStatus = async (): Promise<boolean> => {
       const requestId = ++statusRequestId;
@@ -629,6 +645,8 @@ export const useUserStore = defineStore(
           const previousUserId = profile.value?.userId;
           profile.value = latest;
           if (previousUserId && previousUserId !== latest.userId) clearContent();
+          if (isSvipType(latest.vipType)) void loadSvipInfo(latest.userId);
+          else svipInfo.value = null;
           syncContent(latest.userId);
           const lastRefresh = Math.max(lastRefreshAt.value, lastRefreshAttemptAt);
           if (Date.now() - lastRefresh > REFRESH_INTERVAL_MS) void refresh();
@@ -670,6 +688,7 @@ export const useUserStore = defineStore(
 
     return {
       profile,
+      svipInfo,
       lastRefreshAt,
       isLoggedIn,
       fetchStatus,
