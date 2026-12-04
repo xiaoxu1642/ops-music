@@ -66,6 +66,7 @@ import scrobble_v1 from "./scrobble_v1";
 import daily_sign from "./daily_sign";
 
 // 每日推荐 / 发现
+import audio_match from "./audio_match";
 import recommend_songs from "./recommend_songs";
 import personalized from "./personalized";
 import recommend_resource from "./recommend_resource";
@@ -100,6 +101,7 @@ import artist_sub from "./artist_sub";
 import artist_sublist from "./artist_sublist";
 
 export const modules: Record<string, NeteaseModule> = {
+  audio_match,
   captcha_sent,
   captcha_verify,
   login,

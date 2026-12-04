@@ -27,6 +27,11 @@ const dialogOpen = computed({
   set: (value: boolean) => (status.searchOpen = value),
 });
 const searchQuery = ref("");
+const recognitionOpen = ref(false);
+/** 识别弹窗仅在首次点击后动态加载，未点击时相关模块不进入渲染包 */
+const RecognitionDialog = defineAsyncComponent(
+  () => import("@/components/modals/RecognitionDialog.vue"),
+);
 
 const trimmedQuery = computed(() => searchQuery.value.trim());
 
@@ -280,7 +285,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <!-- 搜索框触发器 -->
+  <!-- 搜索框触发器与听歌识曲 -->
   <div class="flex items-center gap-2 shrink-0">
     <div
       role="button"
@@ -295,7 +300,20 @@ onMounted(() => {
         {{ t("nav.searchPlaceholder") }}
       </span>
     </div>
+    <SButton
+      class="app-no-drag shrink-0"
+      variant="tertiary"
+      circle
+      :size="40"
+      :icon-size="20"
+      :aria-label="t('recognition.entry')"
+      @click="recognitionOpen = true"
+    >
+      <template #icon><IconLucideMic /></template>
+    </SButton>
   </div>
+  <!-- 听歌识曲 -->
+  <RecognitionDialog v-if="recognitionOpen" v-model:open="recognitionOpen" />
   <!-- 搜索 -->
   <SDialog
     v-model:open="dialogOpen"

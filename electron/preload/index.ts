@@ -26,6 +26,7 @@ import type { CjkTransformMode } from "@shared/types/opencc";
 import type { MusicCommentQuery } from "@shared/types/comment";
 import type { LyricChangeNotice } from "@shared/types/nowPlaying";
 import type { DailySignNotice, DailySignState } from "@shared/types/dailySign";
+import type { RecognitionConfig, RecognitionEvent } from "@shared/types/recognition";
 
 /** 订阅主进程推送的事件；先清理遗留监听，避免 HMR 重载叠加 */
 const subscribe = <T>(channel: string, callback: (data: T) => void): (() => void) => {
@@ -404,6 +405,31 @@ const api = {
     matchLrcmux: (track: unknown) => ipcRenderer.invoke("lyrics:matchLrcmux", track),
     // 选择本地歌词库目录
     pickLyricRepoDir: () => ipcRenderer.invoke("lyrics:pickLyricRepoDir"),
+  },
+  recognition: {
+    /** 当前平台是否支持听歌识曲 */
+    isSupported: () => ipcRenderer.invoke("recognition:isSupported"),
+    /**
+     * 启动一次识别
+     * @param config - 采集来源与时长
+     */
+    start: (config: RecognitionConfig) => ipcRenderer.invoke("recognition:start", config),
+    /** 取消当前识别 */
+    cancel: () => ipcRenderer.invoke("recognition:cancel"),
+    /**
+     * 提交渲染进程采集的麦克风 PCM（macOS/Linux 路径）
+     * @param pcm - 8 kHz 单声道样本
+     */
+    submitPcm: (pcm: Float32Array) => ipcRenderer.invoke("recognition:submitPcm", pcm),
+    /**
+     * 订阅识别进度事件
+     * @param callback - 进度 / 结果 / 错误
+     * @returns 取消订阅函数
+     */
+    onEvent: (callback: (event: RecognitionEvent) => void) => {
+      ipcRenderer.removeAllListeners("recognition:event");
+      return subscribe<RecognitionEvent>("recognition:event", callback);
+    },
   },
   opencc: {
     // 转换单个文本

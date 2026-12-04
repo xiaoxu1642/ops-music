@@ -72,10 +72,10 @@ const handleChange = (val: string): void => {
         :collision-padding="12"
         :style="{ minWidth: `${minWidth}px`, zIndex }"
         :class="[
-          'rounded-lg shadow-lg text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-select-content-transform-origin)]',
+          'rounded-lg text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-select-content-transform-origin)]',
           cover
             ? 'bg-black/55 backdrop-blur-xl backdrop-saturate-160 border border-solid border-white/10'
-            : 'bg-surface-bright',
+            : 'glass-float',
         ]"
       >
         <slot name="header" />

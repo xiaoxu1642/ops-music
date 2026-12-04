@@ -144,9 +144,9 @@ onBeforeUnmount(() => {
 const sidebarClass = computed(() => {
   const classes: string[] = [];
   if (appearance.layoutMode === "floating") {
-    classes.push("ml-3 mt-3 mb-3 rounded-xl border border-solid border-primary/10");
+    classes.push("ml-3 mt-3 mb-3 rounded-xl");
   } else {
-    classes.push("border-r border-r-solid border-r-primary/10");
+    classes.push("border-r border-r-solid border-r-primary/10 rounded-none");
     if (showPlayerBar.value && appearance.layoutMode === "default") classes.push("mb-20");
   }
   return classes.join(" ");
@@ -177,9 +177,9 @@ const playerBarInnerClass = computed(() => {
   const base = isPlayerExpanded.value ? "pointer-events-none" : "pointer-events-auto";
   switch (appearance.layoutMode) {
     case "floating":
-      return `${base} mx-auto max-w-4xl glass-panel rounded-full shadow-xl border border-solid border-primary/10`;
+      return `${base} mx-auto max-w-4xl glass-panel rounded-full`;
     default:
-      return `${base} h-20 bg-surface-panel border-t border-t-solid border-t-primary/10`;
+      return `${base} h-20 glass-panel rounded-none border-0 border-t border-t-solid border-t-primary/10`;
   }
 });
 </script>
@@ -193,7 +193,7 @@ const playerBarInnerClass = computed(() => {
   >
     <!-- 侧边栏 -->
     <aside
-      class="shrink-0 bg-surface-panel overflow-y-auto z-10"
+      class="shrink-0 glass-panel overflow-y-auto z-10"
       :class="[appearance.sidebarCollapsed ? 'w-16' : 'w-60', sidebarClass]"
     >
       <SideBar />

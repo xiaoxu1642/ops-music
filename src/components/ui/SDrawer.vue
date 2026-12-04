@@ -53,9 +53,7 @@ const setOpen = (val: boolean): void => {
 const contentClass = computed(() => {
   const base = [
     "fixed top-0 bottom-0 flex flex-col focus:outline-none",
-    props.cover
-      ? "bg-transparent text-cover shadow-none"
-      : "bg-surface-bright text-on-surface shadow-xl",
+    props.cover ? "bg-transparent text-cover shadow-none" : "glass-panel text-on-surface",
   ];
 
   if (props.side === "left") {

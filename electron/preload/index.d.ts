@@ -14,6 +14,7 @@ import { PlaylistApi } from "@shared/types/playlist";
 import { OpenccApi } from "@shared/types/opencc";
 import { CommentsApi } from "@shared/types/comment";
 import { DailySignApi } from "@shared/types/dailySign";
+import { RecognitionApi } from "@shared/types/recognition";
 
 declare global {
   interface Window {
@@ -51,6 +52,7 @@ declare global {
       apis: ApisApi;
       dailySign: DailySignApi;
       lyrics: LyricsApi;
+      recognition: RecognitionApi;
       opencc: OpenccApi;
       comments: CommentsApi;
       download: DownloadApi;

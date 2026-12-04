@@ -11,6 +11,9 @@ const modules: NativeModule[] = [
     name: "audio-engine",
   },
   {
+    name: "audio-capture",
+  },
+  {
     name: "media-ctrl",
   },
   {

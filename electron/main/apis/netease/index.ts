@@ -36,6 +36,7 @@ const SESSION_MUTATING: ReadonlySet<string> = new Set([
 
 /** 不采用缓存的实时接口 */
 const NON_CACHEABLE: ReadonlySet<string> = new Set([
+  "audio_match",
   "captcha_sent",
   "captcha_verify",
   "login",

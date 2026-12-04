@@ -143,10 +143,10 @@ const bridgeClasses = computed(() =>
         :collision-padding="12"
         :style="{ zIndex }"
         :class="[
-          'rounded-xl shadow-lg p-3 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-popover-content-transform-origin)]',
+          'rounded-xl p-3 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-popover-content-transform-origin)]',
           cover
             ? 'bg-black/55 backdrop-blur-xl backdrop-saturate-160 border border-solid border-white/10 text-cover'
-            : 'bg-surface-bright text-on-surface',
+            : 'glass-float text-on-surface',
           bridgeClasses,
           contentClass,
         ]"

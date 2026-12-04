@@ -42,7 +42,7 @@ const { zIndex, onOpenChange } = usePopupZIndex();
           :avoid-collisions="true"
           :collision-padding="12"
           :style="{ zIndex }"
-          class="px-3 py-2 rounded-lg bg-surface-bright shadow-lg text-sm text-on-surface data-[state=delayed-open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-tooltip-content-transform-origin)]"
+          class="px-3 py-2 rounded-lg glass-float text-sm text-on-surface data-[state=delayed-open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-tooltip-content-transform-origin)]"
         >
           {{ content }}
         </TooltipContent>

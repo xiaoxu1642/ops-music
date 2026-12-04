@@ -6,6 +6,7 @@ import { registerNowPlayingIpc } from "./nowPlaying";
 import { registerWindowIpc } from "./window";
 import { registerApisIpc } from "./apis";
 import { registerLyricsIpc } from "./lyrics";
+import { registerRecognitionIpc } from "./recognition";
 import { registerHotkeyIpc } from "./hotkey";
 import { registerCacheIpc } from "./cache";
 import { registerDownloadIpc } from "./download";
@@ -26,6 +27,7 @@ export const registerIpcHandlers = (): void => {
   registerWindowIpc();
   registerApisIpc();
   registerLyricsIpc();
+  registerRecognitionIpc();
   registerOpenccIpc();
   registerCommentsIpc();
   registerHotkeyIpc();
