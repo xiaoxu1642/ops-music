@@ -1,5 +1,5 @@
 @import "/fonts/font.css";
-@import "./liquid-glass.css";
+@import "./frosted-glass.css";
 @import "./view-transitions.css";
 @import "./markdown.css";
 
@@ -71,6 +71,21 @@ body {
 ::selection {
   background: rgb(var(--s-primary) / 0.3);
   color: rgb(var(--s-on-surface));
+}
+
+/* 玻璃面板不强制字重/投影；只给小型交互材质做 vibrancy */
+[data-glass] {
+  color: rgb(var(--s-on-surface));
+}
+
+[data-material="control"],
+[data-material="capsule"] {
+  font-weight: 600;
+}
+
+html.dark [data-material="control"],
+html.dark [data-material="capsule"] {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 /* 滚动条 */

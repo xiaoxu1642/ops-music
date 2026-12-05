@@ -66,10 +66,8 @@ const handleSelect = (item: DropdownMenuItem): void => {
 /** 内容区域样式 */
 const contentClass = computed(() =>
   [
-    "min-w-32 rounded-lg p-1 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-dropdown-menu-content-transform-origin)]",
-    props.cover
-      ? "bg-black/55 backdrop-blur-xl backdrop-saturate-160 border border-solid border-white/10"
-      : "glass-float",
+    "min-w-32 rounded-lg p-1 text-sm font-600 data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-dropdown-menu-content-transform-origin)]",
+    props.cover ? "glass-cover text-cover" : "glass-float text-on-surface",
   ].join(" "),
 );
 

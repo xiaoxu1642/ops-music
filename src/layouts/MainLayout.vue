@@ -3,6 +3,7 @@ import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
 import { useSettingsStore } from "@/stores/settings";
 import { toast, type ToastInstance } from "@/composables/useToast";
+import { useFloatingPlayerBar } from "@/composables/useFloatingPlayerBar";
 import { coverTransitionActive, installCoverTransitions } from "@/services/coverTransition";
 import {
   cancelPlayerTransition,
@@ -56,6 +57,12 @@ onBeforeUnmount(() => {
 const showPlayerBar = computed(() => !!useMediaStore().track);
 const { isPlayerExpanded } = storeToRefs(status);
 const { appearance } = settings;
+const {
+  dragStyle: playerBarDragStyle,
+  onPointerDown: onPlayerBarPointerDown,
+  onPointerMove: onPlayerBarPointerMove,
+  onPointerEnd: onPlayerBarPointerEnd,
+} = useFloatingPlayerBar();
 
 /** 播放页展开状态同步与懒加载 */
 const FullPlayer = defineAsyncComponent(() => import("@/components/player/FullPlayer/index.vue"));
@@ -177,11 +184,18 @@ const playerBarInnerClass = computed(() => {
   const base = isPlayerExpanded.value ? "pointer-events-none" : "pointer-events-auto";
   switch (appearance.layoutMode) {
     case "floating":
-      return `${base} mx-auto max-w-4xl glass-panel rounded-full`;
+      return `${base} mx-auto max-w-4xl rounded-full`;
     default:
-      return `${base} h-20 glass-panel rounded-none border-0 border-t border-t-solid border-t-primary/10`;
+      return `${base} h-20 rounded-none border-0 border-t border-t-solid border-t-primary/10`;
   }
 });
+
+/** 播放条毛玻璃属性：悬浮用胶囊，非悬浮用面板 */
+const playerBarGlass = computed(() =>
+  appearance.layoutMode === "floating"
+    ? { "data-glass": "", "data-material": "capsule" }
+    : { "data-glass": "", "data-material": "panel" },
+);
 </script>
 
 <template>
@@ -193,7 +207,7 @@ const playerBarInnerClass = computed(() => {
   >
     <!-- 侧边栏 -->
     <aside
-      class="shrink-0 glass-panel overflow-y-auto z-10"
+      class="shrink-0 overflow-y-auto z-10 bg-surface-panel/90 border border-solid border-primary/10 shadow-lg"
       :class="[appearance.sidebarCollapsed ? 'w-16' : 'w-60', sidebarClass]"
     >
       <SideBar />
@@ -232,7 +246,15 @@ const playerBarInnerClass = computed(() => {
     leave-to-class="translate-y-full"
   >
     <div v-if="showPlayerBar" :class="playerBarWrapperClass">
-      <footer :class="playerBarInnerClass">
+      <footer
+        v-bind="playerBarGlass"
+        :class="playerBarInnerClass"
+        :style="playerBarDragStyle"
+        @pointerdown="onPlayerBarPointerDown"
+        @pointermove="onPlayerBarPointerMove"
+        @pointerup="onPlayerBarPointerEnd"
+        @pointercancel="onPlayerBarPointerEnd"
+      >
         <PlayerBar />
       </footer>
     </div>

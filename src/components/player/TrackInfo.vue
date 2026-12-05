@@ -59,6 +59,7 @@ const isArtistLinkable = (artist: Artist): boolean => {
     <div
       class="relative shrink-0 rounded-lg overflow-hidden cursor-pointer group"
       :class="compact ? 'size-10 shadow-sm' : 'size-14'"
+      data-no-player-drag
       @click="setPlayerExpanded(true)"
     >
       <SImg :src="media.track?.cover" class="size-full" data-player-cover="bar" />

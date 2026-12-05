@@ -1,5 +1,7 @@
 <script setup lang="ts">
 export interface SSwitchProps {
+  /** 毛玻璃材质入口，默认关闭 */
+  glass?: boolean;
   modelValue?: boolean;
   disabled?: boolean;
   /** 是否为圆形（默认圆形，false 为圆角矩形） */
@@ -7,6 +9,7 @@ export interface SSwitchProps {
 }
 
 withDefaults(defineProps<SSwitchProps>(), {
+  glass: false,
   modelValue: false,
   disabled: false,
   round: true,
@@ -21,6 +24,8 @@ const emit = defineEmits<{
   <SwitchRoot
     :model-value="modelValue"
     :disabled="disabled"
+    :data-glass="glass || undefined"
+    data-material="control"
     class="group relative inline-flex items-center w-10 h-5.5 shrink-0 border-none p-0 cursor-pointer outline-none transition-[background-color] duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
     :class="[
       modelValue ? 'bg-primary/80 hover:bg-primary/70' : 'bg-on-surface/20 hover:bg-on-surface/30',

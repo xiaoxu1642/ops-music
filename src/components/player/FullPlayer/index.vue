@@ -87,6 +87,23 @@ const onBeforeEnter = () => {
   });
 };
 
+/** View Transition 会绕过 Transition 钩子，状态一变就同步挂载歌词 */
+watch(
+  isPlayerExpanded,
+  (expanded) => {
+    if (!expanded) return;
+    destroyScheduler.cancel();
+    initialLyricTimeMs.value = getCurrentTime() + status.lyricOffsetMs;
+    lyricMounted.value = true;
+    lastLyricTimeMs = -1;
+    nextTick(() => {
+      lyricRef.value?.resume();
+      startTick();
+    });
+  },
+  { immediate: true },
+);
+
 /** 收起前 */
 const onBeforeLeave = () => {
   lyricRef.value?.freeze();

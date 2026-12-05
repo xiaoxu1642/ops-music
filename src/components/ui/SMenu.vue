@@ -111,11 +111,13 @@ const handleSelect = (item: SMenuItem) => {
         <div
           :ref="(el) => setItemEl(item.key, el)"
           :data-menu-key="item.key"
+          :data-glass="modelValue === item.key ? '' : undefined"
+          data-material="control"
           class="relative flex items-center rounded-lg cursor-pointer select-none overflow-hidden whitespace-nowrap transition-colors duration-150"
           :class="[
             item.showCover ? sizeClass.coverItem : sizeClass.item,
             modelValue === item.key
-              ? 'bg-primary/10 text-primary'
+              ? 'text-primary font-medium ring-1 ring-primary/20'
               : 'text-on-surface/80 hover:bg-on-surface/5',
             item.disabled ? 'opacity-40 pointer-events-none' : '',
           ]"

@@ -2,6 +2,7 @@ import type {
   PlayerSettings,
   LyricSettings,
   AppearanceSettings,
+  FrostedGlassMode,
   SidebarNavGroup,
   SidebarPlaylistOrder,
   SpringPreset,
@@ -103,6 +104,7 @@ export const useSettingsStore = defineStore(
     /** 外观 */
     const appearance = reactive<AppearanceSettings>({
       layoutMode: "floating",
+      frostedGlass: "css" as FrostedGlassMode,
       routeTransition: "fade",
       seamlessTransition: false,
       ambientFx: 1,
@@ -345,6 +347,13 @@ export const useSettingsStore = defineStore(
         }
         if (typeof lyric.detectBackgroundLyrics !== "boolean") {
           lyric.detectBackgroundLyrics = true;
+        }
+        const legacyGlass = (appearance as AppearanceSettings & { liquidGlass?: string })
+          .liquidGlass;
+        if (legacyGlass === "off") appearance.frostedGlass = "off";
+        else if (legacyGlass === "css" || legacyGlass === "webgl") appearance.frostedGlass = "css";
+        if (appearance.frostedGlass !== "off" && appearance.frostedGlass !== "css") {
+          appearance.frostedGlass = "css";
         }
         if (typeof lyric.enableLrcmuxWordLyric !== "boolean") {
           lyric.enableLrcmuxWordLyric = false;

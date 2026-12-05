@@ -31,6 +31,9 @@ export type SearchPlayBehavior = "current" | "all";
  */
 export type LyricSourcePreference = Platform | "auto" | "self";
 
+/** 毛玻璃模式 */
+export type FrostedGlassMode = "off" | "css";
+
 /** 布局模式 */
 export type LayoutMode = "default" | "sidebar-full" | "floating";
 
@@ -251,6 +254,8 @@ export interface PlayerSettings {
 export interface AppearanceSettings {
   /** 布局模式 */
   layoutMode: LayoutMode;
+  /** 毛玻璃模式 */
+  frostedGlass: FrostedGlassMode;
   /** 路由切换动效 */
   routeTransition: RouteTransition;
   /** 页面之间的共享元素过渡 */

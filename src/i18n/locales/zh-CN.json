@@ -1288,6 +1288,12 @@
       "sidebarFull": "沉浸侧栏",
       "floating": "灵动悬浮"
     },
+    "frostedGlass": {
+      "label": "毛玻璃",
+      "description": "使用 CSS 背景模糊和半透明面板",
+      "off": "关闭",
+      "css": "毛玻璃"
+    },
     "routeTransition": {
       "label": "页面切换动效",
       "description": "切换页面时的过渡动画效果",

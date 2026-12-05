@@ -42,6 +42,16 @@ const generalCategory: SettingCategory = {
           defaultValue: "floating",
         },
         {
+          key: "frostedGlass",
+          type: "select",
+          binding: { store: "settings", path: "appearance.frostedGlass" },
+          options: [
+            { value: "off", labelKey: "settings.frostedGlass.off" },
+            { value: "css", labelKey: "settings.frostedGlass.css" },
+          ],
+          defaultValue: "css",
+        },
+        {
           key: "routeTransition",
           type: "select",
           binding: { store: "settings", path: "appearance.routeTransition" },

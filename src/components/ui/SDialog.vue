@@ -127,9 +127,7 @@ const setOpen = (val: boolean): void => {
             ? 'data-[state=open]:animate-dialog-in-top data-[state=closed]:animate-dialog-out-top'
             : 'data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
           'focus:outline-none',
-          cover
-            ? 'bg-black/55 backdrop-blur-xl backdrop-saturate-160 border border-solid border-white/10 text-cover'
-            : 'glass-panel text-on-surface',
+          cover ? 'glass-cover text-cover' : 'glass-panel text-on-surface',
         ]"
       >
         <!-- 标题 + 描述 -->

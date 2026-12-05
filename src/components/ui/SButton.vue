@@ -2,6 +2,8 @@
 import { vRipple } from "@/directives/ripple";
 
 export interface SButtonProps {
+  /** 毛玻璃材质入口，默认关闭 */
+  glass?: boolean;
   /** 按钮类型 */
   type?: "default" | "primary" | "cover" | "info" | "success" | "warning" | "error";
   /** 按钮变体 */
@@ -31,6 +33,7 @@ export interface SButtonProps {
 }
 
 const props = withDefaults(defineProps<SButtonProps>(), {
+  glass: false,
   type: "default",
   variant: "filled",
   size: "medium",
@@ -213,6 +216,8 @@ const variantClass = computed(() => {
   <button
     v-ripple="enableRipple"
     :disabled="isDisabled"
+    :data-glass="glass || undefined"
+    data-material="control"
     class="s-button inline-flex items-center gap-1.5 font-sans select-none outline-none cursor-pointer transition-[color,background-color,border-color,opacity,transform] duration-200 disabled:cursor-not-allowed disabled:op-50"
     :class="[
       block && 'w-full',

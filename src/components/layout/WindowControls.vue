@@ -72,4 +72,8 @@ const onClose = (): void => {
 .window-control-button-close::before {
   right: -12px;
 }
+
+.window-control-button-close:hover {
+  color: rgb(248 113 113);
+}
 </style>

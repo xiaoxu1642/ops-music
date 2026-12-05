@@ -1,5 +1,7 @@
 <script setup lang="ts">
 export interface SSliderProps {
+  /** 毛玻璃材质入口，默认关闭 */
+  glass?: boolean;
   /** 当前值 */
   modelValue?: number;
   /** 最小值 */
@@ -33,6 +35,7 @@ export interface SSliderProps {
 }
 
 const props = withDefaults(defineProps<SSliderProps>(), {
+  glass: false,
   modelValue: 0,
   min: 0,
   max: 100,
@@ -249,6 +252,8 @@ const onPointerUp = (): void => {
 <template>
   <div
     ref="sliderRef"
+    :data-glass="glass || undefined"
+    data-material="control"
     class="s-slider relative select-none"
     :class="[
       disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',

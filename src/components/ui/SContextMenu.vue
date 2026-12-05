@@ -41,7 +41,7 @@ const handleSelect = (item: DropdownMenuItem): void => {
 
 /** 内容区域样式 */
 const contentClass =
-  "min-w-32 max-w-52 rounded-lg glass-float p-1 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-context-menu-content-transform-origin)]";
+  "min-w-32 max-w-52 rounded-lg glass-float p-1 text-sm font-600 data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-context-menu-content-transform-origin)]";
 
 /** 菜单项样式 */
 const menuItemClass =

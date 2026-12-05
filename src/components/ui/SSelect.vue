@@ -68,7 +68,7 @@ const handleChange = (val: string) => {
         :side-offset="4"
         :collision-padding="12"
         :style="{ zIndex }"
-        class="max-h-60 w-[var(--reka-select-trigger-width)] overflow-hidden rounded-xl glass-float data-[state=open]:animate-select-in data-[state=closed]:animate-select-out origin-[var(--reka-select-content-transform-origin)]"
+        class="max-h-60 w-[var(--reka-select-trigger-width)] overflow-hidden rounded-xl glass-float text-sm font-600 data-[state=open]:animate-select-in data-[state=closed]:animate-select-out origin-[var(--reka-select-content-transform-origin)]"
       >
         <SelectViewport class="p-1">
           <SelectItem

@@ -144,9 +144,7 @@ const bridgeClasses = computed(() =>
         :style="{ zIndex }"
         :class="[
           'rounded-xl p-3 text-sm data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out origin-[var(--reka-popover-content-transform-origin)]',
-          cover
-            ? 'bg-black/55 backdrop-blur-xl backdrop-saturate-160 border border-solid border-white/10 text-cover'
-            : 'glass-float text-on-surface',
+          cover ? 'glass-cover text-cover' : 'glass-float text-on-surface',
           bridgeClasses,
           contentClass,
         ]"
