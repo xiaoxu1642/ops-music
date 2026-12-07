@@ -78,8 +78,11 @@ const config: Configuration = {
     icon: "public/logo.ico",
     artifactName: "${productName}-${version}-${arch}.${ext}",
     forceCodeSigning: false,
-    // zip 免安装版保留；NSIS 安装包同版发出，安装到当前用户目录、可改安装路径
-    target: ["zip", "nsis"],
+    // zip 免安装版、NSIS 安装包、portable 单文件便携版同版发出
+    target: ["zip", "nsis", "portable"],
+  },
+  portable: {
+    artifactName: "${productName}-${version}-${arch}-portable.${ext}",
   },
   nsis: {
     oneClick: false,
