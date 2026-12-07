@@ -53,6 +53,8 @@ const mountUi = async (): Promise<() => void> => {
   app.use(routerModule.default);
   app.use(i18nModule.default);
   themeModule.useThemeStore(pinia).init();
+  // 先同步主进程配置再挂载：避免首帧用默认值渲染设置页（也不会让用户在同步前误写默认值）
+  await import("@/stores/settings").then((mod) => mod.useSettingsStore(pinia).syncSystem());
   await routerModule.default.isReady();
   app.mount("#app");
 

@@ -10,11 +10,16 @@ import { usePlaylistStore } from "@/stores/playlist";
 import { useUserStore } from "@/stores/user";
 import { useDownloadStore } from "@/stores/download";
 import { useHeartMode } from "@/composables/useHeartMode";
+import { useCopyText } from "@/composables/useCopyText";
+import { useSettingsDialog } from "@/settings/useSettingsDialog";
+import { getCollectionShareUrl } from "@/utils/format/shareUrl";
 import * as player from "@/core/player";
 import IconLucideListMusic from "~icons/lucide/list-music";
 import IconLucidePlus from "~icons/lucide/plus";
 import IconLucideEyeOff from "~icons/lucide/eye-off";
 import IconSpHeartMode from "~icons/sp/heart-mode";
+import IconLucideSettings from "~icons/lucide/settings";
+import IconLucideCopy from "~icons/lucide/copy";
 import SButton from "@/components/ui/SButton.vue";
 
 const { t } = useI18n();
@@ -26,6 +31,8 @@ const playlistStore = usePlaylistStore();
 const userStore = useUserStore();
 const downloadStore = useDownloadStore();
 const { enterHeartMode } = useHeartMode();
+const { show: showSettings } = useSettingsDialog();
+const { copy } = useCopyText();
 
 /** 心动模式 */
 const toggleHeartMode = useThrottleFn((): void => {
@@ -220,28 +227,78 @@ const onMenuContextMenu = (event: MouseEvent): void => {
   contextTargetKey.value = el?.getAttribute("data-menu-key") ?? "";
 };
 
+/** 歌单路由键：/collection/{scope}/playlist/{id} */
+const PLAYLIST_ROUTE_RE = /^\/collection\/(\w+)\/playlist\/(.+)$/;
+
+/** 歌单路由键 → 展示名（右键复制名称用） */
+const playlistTitleOf = (key: string): string | undefined =>
+  myPlaylistItems.value.find((item) => item.key === key)?.label ??
+  subscribedItems.value.find((item) => item.key === key)?.label;
+
 const contextMenuItems = computed<DropdownMenuItem[]>(() => {
   const target = contextTargetKey.value;
   const entry = SIDEBAR_NAV_META[target];
   // 歌单项（/collection/ 前缀）与可隐藏导航项均支持右键隐藏
   const hideable = entry ? entry.hideable : target.startsWith("/collection/");
-  return [
-    {
-      key: "hide",
-      label: t("nav.menu.hideFromSidebar"),
-      icon: markRaw(IconLucideEyeOff),
-      show: hideable,
-    },
-  ];
+  const playlistMatch = target.match(PLAYLIST_ROUTE_RE);
+  const items: DropdownMenuItem[] = [];
+  if (playlistMatch) {
+    const scope = playlistMatch[1];
+    items.push(
+      {
+        key: "copyTitle",
+        label: t("collection.context.playlist.copyTitle"),
+        icon: markRaw(IconLucideCopy),
+        show: scope !== "local",
+      },
+      {
+        key: "copyId",
+        label: t("collection.context.playlist.copyId"),
+        icon: markRaw(IconLucideCopy),
+        show: scope !== "local",
+      },
+      {
+        key: "copyUrl",
+        label: t("collection.context.playlist.copyUrl"),
+        icon: markRaw(IconLucideCopy),
+        show: scope !== "local",
+      },
+    );
+  }
+  items.push({
+    key: "hide",
+    label: t("nav.menu.hideFromSidebar"),
+    icon: markRaw(IconLucideEyeOff),
+    show: hideable,
+    separator: !!playlistMatch,
+  });
+  return items;
 });
 
 const onContextMenuSelect = (key: string): void => {
+  const target = contextTargetKey.value;
   if (key === "hide") {
-    const target = contextTargetKey.value;
     if (target && !appearance.sidebarHiddenKeys.includes(target)) {
       appearance.sidebarHiddenKeys.push(target);
     }
     return;
+  }
+  const playlistMatch = target.match(PLAYLIST_ROUTE_RE);
+  if (!playlistMatch) return;
+  const scope = playlistMatch[1];
+  const id = playlistMatch[2];
+  if (key === "copyTitle") {
+    void copy(playlistTitleOf(target));
+  } else if (key === "copyId") {
+    void copy(id);
+  } else if (key === "copyUrl") {
+    void copy(
+      getCollectionShareUrl({
+        id,
+        type: "playlist",
+        source: scope === "netease" ? "netease" : "local",
+      }),
+    );
   }
 };
 
@@ -349,6 +406,31 @@ onMounted(() => {
         </div>
       </div>
     </SContextMenu>
+    <!-- 底部固定操作区：分隔线 + 任务栏歌词开关与设置，不随歌单列表滚动 -->
+    <div class="shrink-0 px-3 pb-3">
+      <div
+        class="border-t border-on-surface/10 pt-2"
+        :class="
+          appearance.sidebarCollapsed
+            ? 'flex flex-col items-center gap-2'
+            : 'flex items-center gap-2'
+        "
+      >
+        <TaskbarLyricQuickToggle
+          :collapsed="appearance.sidebarCollapsed"
+          :class="appearance.sidebarCollapsed ? '' : 'min-w-0 flex-1'"
+        />
+        <SButton
+          class="app-no-drag shrink-0"
+          variant="tertiary"
+          circle
+          :size="40"
+          @click="showSettings()"
+        >
+          <template #icon><IconLucideSettings /></template>
+        </SButton>
+      </div>
+    </div>
     <!-- 新建歌单 -->
     <PlaylistCreateDialog
       v-model:open="createDialogOpen"

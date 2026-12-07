@@ -55,6 +55,7 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
         <TrackInfo compact class="flex-1">
           <template #title-trailing>
             <div class="flex items-center shrink-0">
+              <QualityChip />
               <SButton
                 class="-my-1"
                 type="primary"
@@ -135,6 +136,7 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
       <TrackInfo>
         <template #title-trailing>
           <div class="flex items-center shrink-0">
+            <QualityChip />
             <SButton
               class="-my-1"
               type="primary"

@@ -1,33 +1,33 @@
 {
-  "algorithm": "sha256-v1",
-  "dependency_lock_hashes": {
-    "Cargo.lock": "ec3fd9d215da601edc590bb131628a16d5debfdf567ec74d725af3b18a05e496",
-    "pnpm-lock.yaml": "7fb7598c9966324f5427b96e52701c7eddc363c9cb5c0a99e1f5b3bb2a6cbf58"
+  "repo_mode": "git",
+  "worktree_fingerprint": "40a4d52715366b2a9879ba64cc7b986946391e0f5aea9f07a1f008f38e3ae2c7",
+  "verification": {
+    "command": "baseline sha256-v1 recompute: git HEAD + worktree fingerprint + lock hashes + toolchain versions",
+    "result": "settings hydrate-before-mount verified",
+    "notes": "启动挂载前 syncSystem，首帧即用本地已存配置（默认仅补缺失、不覆盖用户值，deepMerge stored 优先）。CDP：启动即开设置，听歌打卡=true（存储值，非默认 false）、天气=true；改开关后 config:set 生效并落盘 settings.json。typecheck/test(42/267)/ESLint 0 error/Prettier 全过。",
+    "exit_code": 0
   },
   "generated_by": "scripts/verify-baseline.sh compatible sha256-v1 recompute",
-  "git_head": "fdb5aae45f1ab14738b6ec3fb01cebd881145a2e",
-  "repo": "C:\\KaiFa\\OpsMusic",
-  "repo_mode": "git",
   "toolchain": {
-    "git": {
-      "version": "git version 2.56.1.windows.1",
+    "python": {
+      "version": "Python 3.15.2",
       "version_args": ["--version"]
     },
     "node": {
       "version": "v24.9.0",
       "version_args": ["--version"]
     },
-    "python": {
-      "version": "Python 3.15.2",
+    "git": {
+      "version": "git version 2.56.1.windows.1",
       "version_args": ["--version"]
     }
   },
-  "verification": {
-    "command": "baseline sha256-v1 recompute: git HEAD + worktree fingerprint + lock hashes + toolchain versions",
-    "exit_code": 0,
-    "notes": "1.4.0 发版收口：修正网易云签到设置绑定与默认手感，播放历史回填统计、统计页播放概览、历史同步健壮性、歌词路径授权与签到调度健壮性。zip 138103293B / 115 files / 7z Everything is Ok；exe 1.4.0.0；win-unpacked 冒烟 fullUiReady 664ms，0 ERROR。typecheck / test:node 135pass / test:web 220pass / eslint（变更文件）/ prettier / build:win 通过。未提交、未推送。",
-    "result": "release 1.4.0 built and smoke-tested"
+  "algorithm": "sha256-v1",
+  "git_head": "9493e73113f93bd58c7c2c810fd4723fa1aae851",
+  "repo": "C:\\KaiFa\\OpsMusic",
+  "dependency_lock_hashes": {
+    "Cargo.lock": "1fe6ba148fc5a6b5ed53bd490462ab97c87171baaeed516ad94c22e4da93b811",
+    "pnpm-lock.yaml": "88417fe50e208c7d0c36a94587f26201e0a6127260906d05b68668d78c1c32d6"
   },
-  "verified_at": "2026-12-01T05:39:30+08:00",
-  "worktree_fingerprint": "646564eac72fb848d6bb5190aa70f66290780171fbc94c18d1c2668793ba4dee"
+  "verified_at": "2026-12-07T07:27:12+08:00"
 }

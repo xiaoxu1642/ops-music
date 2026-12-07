@@ -69,3 +69,17 @@ export const formatSignedSec = (ms: number): string => {
   const sec = (ms / 1000).toFixed(1).replace(/\.?0+$/, "");
   return ms > 0 ? `+${sec}` : sec;
 };
+
+/**
+ * 格式化为中文日期时间：xxxx年xx月xx日 h:mm（分钟补零，小时不补零）
+ * @param time 毫秒时间戳
+ * @returns 中文日期时间文本，非法时间返回空串
+ */
+export const formatCnDateTime = (time?: number): string => {
+  if (!time || time <= 0) return "";
+  const d = new Date(time);
+  if (Number.isNaN(d.getTime())) return "";
+  const h = d.getHours();
+  const m = d.getMinutes().toString().padStart(2, "0");
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${h}:${m}`;
+};

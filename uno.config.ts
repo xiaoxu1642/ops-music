@@ -48,6 +48,10 @@ export default defineConfig({
           "{ from { transform: translateX(-100%) } to { transform: translateX(0) } }",
         "drawer-out-left":
           "{ from { transform: translateX(0) } to { transform: translateX(-100%) } }",
+        "island-in":
+          "{ from { opacity: 0; transform: translateY(6px) scale(0.97) } to { opacity: 1; transform: translateY(0) scale(1) } }",
+        "island-out":
+          "{ from { opacity: 1; transform: translateY(0) scale(1) } to { opacity: 0; transform: translateY(6px) scale(0.96) } }",
       },
       durations: {
         "popover-in": "180ms",
@@ -69,6 +73,8 @@ export default defineConfig({
         "drawer-out-right": "200ms",
         "drawer-in-left": "300ms",
         "drawer-out-left": "200ms",
+        "island-in": "420ms",
+        "island-out": "280ms",
       },
       timingFns: {
         "popover-in": "var(--ease-out)",
@@ -90,6 +96,8 @@ export default defineConfig({
         "drawer-out-right": "var(--ease-out)",
         "drawer-in-left": "cubic-bezier(0.16, 1, 0.3, 1)",
         "drawer-out-left": "var(--ease-out)",
+        "island-in": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "island-out": "cubic-bezier(0.34, 1.56, 0.64, 1)",
       },
     },
     colors: {

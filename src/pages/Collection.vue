@@ -12,13 +12,13 @@ import { formatTime } from "@/utils/time";
 import { coverTransitionActive, getCoverPreview } from "@/services/coverTransition";
 import * as player from "@/core/player";
 import IconLucidePencil from "~icons/lucide/pencil";
-import IconLucideTrash2 from "~icons/lucide/trash-2";
 import IconLucideListChecks from "~icons/lucide/list-checks";
 import IconLucideListMusic from "~icons/lucide/list-music";
 import IconLucideHourglass from "~icons/lucide/hourglass";
 import IconLucideCalendar from "~icons/lucide/calendar";
 import IconLucideUser from "~icons/lucide/user";
-import IconMoreHorizontal from "~icons/lucide/more-horizontal";
+import IconLucideMoreHorizontal from "~icons/lucide/more-horizontal";
+import IconLucideTrash2 from "~icons/lucide/trash-2";
 import IconCopy from "~icons/lucide/copy";
 
 const { t } = useI18n();
@@ -108,11 +108,6 @@ const typeLabel = computed(() => {
   return map[type] ?? "";
 });
 
-/** 合集所属范围 */
-const scopeLabel = computed(() =>
-  t(source === "local" ? "collection.scope.local" : "collection.scope.online"),
-);
-
 /** 总时长 */
 const totalDuration = computed(() => {
   if (!collection.value) return "";
@@ -170,71 +165,51 @@ const manage = usePlaylistManage(collection, {
   },
 });
 
-/** 更多菜单 */
+/** 编辑弹窗标题 */
 const editLabel = computed(() => t("collection.edit", { type: typeLabel.value }));
 
+/** 进入批量管理 */
+const enterBatchManage = (): void => {
+  songListRef.value?.enterBatch();
+};
+
+/** 复制项对三类合集通用：侧栏右键只覆盖侧栏里的歌单，收藏页/搜索结果进来的歌单也需要入口 */
 const moreMenuItems = computed<DropdownMenuItem[]>(() => {
-  const isOnline = source !== "local";
   const isLocal = source === "local";
-  const list: DropdownMenuItem[] = [
-    { key: "batchManage", label: t("songList.batch.manage"), icon: IconLucideListChecks },
-    { key: "edit", label: editLabel.value, icon: IconLucidePencil, show: manage.canManage.value },
+  return [
+    {
+      key: "copyTitle",
+      label: t(`collection.context.${type}.copyTitle`),
+      icon: markRaw(IconCopy),
+    },
+    {
+      key: "copyId",
+      label: t(`collection.context.${type}.copyId`),
+      icon: markRaw(IconCopy),
+      show: !isLocal,
+    },
+    {
+      key: "copyUrl",
+      label: t(`collection.context.${type}.copyUrl`),
+      icon: markRaw(IconCopy),
+      show: !isLocal,
+    },
     {
       key: "delete",
       label: t("collection.delete", { type: typeLabel.value }),
-      icon: IconLucideTrash2,
+      icon: markRaw(IconLucideTrash2),
       separator: true,
       show: manage.canManage.value,
     },
-    {
-      key: "more",
-      label: t("collection.context.more"),
-      icon: markRaw(IconMoreHorizontal),
-      children: [
-        {
-          key: "copyTitle",
-          label: t(`collection.context.${type}.copyTitle`),
-          icon: markRaw(IconCopy),
-        },
-        {
-          key: "copyId",
-          label: t(`collection.context.${type}.copyId`),
-          icon: markRaw(IconCopy),
-          show: !isLocal,
-        },
-        {
-          key: "copyUrl",
-          label: t(`collection.context.${type}.copyUrl`),
-          icon: markRaw(IconCopy),
-          show: isOnline,
-        },
-      ],
-    },
   ];
-  return list;
 });
 
-const handleMoreMenu = (key: string) => {
-  switch (key) {
-    case "batchManage":
-      songListRef.value?.enterBatch();
-      break;
-    case "edit":
-      manage.openEdit();
-      break;
-    case "delete":
-      manage.openDelete();
-      break;
-    case "copyTitle":
-      copy(collection.value?.title);
-      break;
-    case "copyId":
-      copy(collection.value?.id);
-      break;
-    case "copyUrl":
-      copy(getCollectionShareUrl(collection.value));
-      break;
-  }
+/** 更多菜单动作 */
+const handleMoreMenu = (key: string): void => {
+  if (key === "copyTitle") copy(collection.value?.title);
+  else if (key === "copyId") copy(collection.value?.id);
+  else if (key === "copyUrl") copy(getCollectionShareUrl(collection.value));
+  else if (key === "delete") manage.openDelete();
 };
 
 onMounted(() => {
@@ -269,27 +244,6 @@ onBeforeUnmount(() => {
               >
                 {{ collection.title }}
               </h1>
-              <div
-                class="flex shrink-0 items-center gap-1 text-primary"
-                :aria-label="`${scopeLabel} · ${typeLabel}`"
-              >
-                <STooltip :content="scopeLabel">
-                  <span class="inline-flex size-6 cursor-default items-center justify-center">
-                    <IconLucideHardDrive v-if="source === 'local'" class="size-4" />
-                    <IconLucideGlobe2 v-else class="size-4" />
-                  </span>
-                </STooltip>
-                <SDivider vertical />
-                <STooltip :content="typeLabel">
-                  <span
-                    class="inline-flex size-6 cursor-default items-center justify-center text-primary/65"
-                  >
-                    <IconLucideDisc3 v-if="type === 'album'" class="size-4" />
-                    <IconLucideListMusic v-else-if="type === 'playlist'" class="size-4" />
-                    <IconLucideRadio v-else-if="type === 'radio'" class="size-4" />
-                  </span>
-                </STooltip>
-              </div>
             </div>
             <div class="grid" :class="collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'">
               <div
@@ -355,6 +309,15 @@ onBeforeUnmount(() => {
                 {{ t("common.playAll") }}
               </SButton>
               <SButton
+                v-if="manage.canManage.value"
+                variant="secondary"
+                round
+                @click="manage.openEdit()"
+              >
+                <template #icon><IconLucidePencil /></template>
+                {{ editLabel }}
+              </SButton>
+              <SButton
                 v-if="subscribe.available.value"
                 variant="secondary"
                 round
@@ -373,33 +336,32 @@ onBeforeUnmount(() => {
                   )
                 }}
               </SButton>
-              <SDropdownMenu
-                v-if="moreMenuItems.length > 0"
-                :items="moreMenuItems"
-                align="start"
-                @select="handleMoreMenu"
-              >
+            </div>
+            <div class="flex shrink-0 items-center gap-3">
+              <SButton variant="secondary" round @click="enterBatchManage">
+                <template #icon><IconLucideListChecks /></template>
+                {{ t("songList.batch.manage") }}
+              </SButton>
+              <SDropdownMenu :items="moreMenuItems" @select="handleMoreMenu">
                 <template #trigger>
-                  <SButton variant="secondary" circle>
-                    <template #icon>
-                      <IconLucideEllipsis />
-                    </template>
+                  <SButton variant="secondary" round :aria-label="t('collection.context.more')">
+                    <template #icon><IconLucideMoreHorizontal /></template>
                   </SButton>
                 </template>
               </SDropdownMenu>
+              <SInput
+                v-model="searchQuery"
+                :placeholder="t('common.search')"
+                clearable
+                round
+                class="w-40 focus-within:w-56"
+                data-search-input
+              >
+                <template #prefix>
+                  <IconLucideSearch class="size-4 text-on-surface-variant/40 shrink-0" />
+                </template>
+              </SInput>
             </div>
-            <SInput
-              v-model="searchQuery"
-              :placeholder="t('common.search')"
-              clearable
-              round
-              class="w-40 focus-within:w-56"
-              data-search-input
-            >
-              <template #prefix>
-                <IconLucideSearch class="size-4 text-on-surface-variant/40 shrink-0" />
-              </template>
-            </SInput>
           </div>
         </div>
       </div>
@@ -487,7 +449,6 @@ onBeforeUnmount(() => {
         </SButton>
       </template>
     </SDialog>
-    <!-- 删除确认 -->
     <SDialog
       v-model:open="manage.deleteOpen.value"
       :title="t('collection.delete', { type: typeLabel })"

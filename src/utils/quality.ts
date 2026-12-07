@@ -1,7 +1,14 @@
-import type { AudioQuality } from "@shared/types/player";
+import type { AudioQuality, TrackSource } from "@shared/types/player";
+import { isPlatform } from "@shared/types/platform";
 
 /** 音质等级 */
 export type QualityLevel = "hi-res" | "lossless" | "hq" | "sq" | "lq";
+
+/** 音质档位，从高到低 */
+export const QUALITY_LEVELS: readonly QualityLevel[] = ["hi-res", "lossless", "hq", "sq", "lq"];
+
+/** 单一音质的在线源：切档位只会重复取流并打断播放 */
+export const SINGLE_QUALITY_SOURCES: readonly string[] = ["bilibili"];
 
 /** 无损编解码器 */
 const LOSSLESS_CODECS = new Set(["flac", "alac", "ape", "wav", "aiff", "wavpack", "tta"]);
@@ -65,8 +72,14 @@ export const getQualityLabel = (quality: AudioQuality | undefined): string =>
 export const getQualityFullLabel = (quality: AudioQuality | undefined): string =>
   QUALITY_FULL_LABELS[getQualityLevel(quality)];
 
+/** 档位是否为无损级别（hi-res 或 lossless） */
+export const isLosslessLevel = (level: QualityLevel): boolean =>
+  level === "hi-res" || level === "lossless";
+
 /** 是否为无损级别（hi-res 或 lossless） */
-export const isLosslessQuality = (quality: AudioQuality | undefined): boolean => {
-  const level = getQualityLevel(quality);
-  return level === "hi-res" || level === "lossless";
-};
+export const isLosslessQuality = (quality: AudioQuality | undefined): boolean =>
+  isLosslessLevel(getQualityLevel(quality));
+
+/** 是否支持切换在线音质：本地源与单一音质源不提供切换 */
+export const canSwitchQuality = (source: TrackSource | undefined): boolean =>
+  isPlatform(source) && !SINGLE_QUALITY_SOURCES.includes(source);

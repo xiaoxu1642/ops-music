@@ -1,6 +1,6 @@
 import type { Track } from "@shared/types/player";
 import type { DownloadRequest, DownloadTask } from "@shared/types/download";
-import { QUALITY_LABELS, type QualityLevel } from "@/utils/quality";
+import { QUALITY_LABELS, QUALITY_LEVELS, type QualityLevel } from "@/utils/quality";
 import { useSettingsStore } from "@/stores/settings";
 import { toast } from "@/composables/useToast";
 
@@ -12,9 +12,6 @@ interface EnqueueOptions {
   taskId?: string;
 }
 
-/** 可下载音质档位（展示顺序） */
-const DOWNLOAD_QUALITY_LEVELS: QualityLevel[] = ["hi-res", "lossless", "hq", "sq", "lq"];
-
 /**
  * 构建下载音质菜单项
  * @param defaultLabel - 「跟随默认」项文案
@@ -25,7 +22,7 @@ export const buildDownloadQualityItems = (
   keyPrefix = "",
 ): { key: string; label: string }[] => [
   { key: keyPrefix, label: defaultLabel },
-  ...DOWNLOAD_QUALITY_LEVELS.map((quality) => ({
+  ...QUALITY_LEVELS.map((quality) => ({
     key: `${keyPrefix}${quality}`,
     label: QUALITY_LABELS[quality],
   })),

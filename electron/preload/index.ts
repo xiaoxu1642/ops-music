@@ -2,6 +2,7 @@ import os from "os";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { electronAPI } from "@electron-toolkit/preload";
 import type { DesktopLyricSettings, TaskbarLyricSettings } from "@shared/types/settings";
+import type { WeatherFetchOptions } from "@shared/types/weather";
 import type {
   DesktopLyricOrientation,
   TaskbarLyricAutoClosePayload,
@@ -387,6 +388,18 @@ const api = {
     onState: (callback: (state: DailySignState) => void) => subscribe("dailySign:state", callback),
     onNotice: (callback: (notice: DailySignNotice) => void) =>
       subscribe("dailySign:notice", callback),
+  },
+  weather: {
+    /** 取当前天气；force=true 仅用于用户主动刷新 */
+    get: (options?: WeatherFetchOptions) => ipcRenderer.invoke("weather:get", options),
+    /** 是否已配置 API Key */
+    hasKey: () => ipcRenderer.invoke("weather:hasKey"),
+    /** 保存 API Key */
+    setKey: (key: string) => ipcRenderer.invoke("weather:setKey", key),
+    /** 清除 API Key */
+    clearKey: () => ipcRenderer.invoke("weather:clearKey"),
+    /** 校验 API Key */
+    testKey: () => ipcRenderer.invoke("weather:testKey"),
   },
   lyrics: {
     // 按 id 直取某平台歌词

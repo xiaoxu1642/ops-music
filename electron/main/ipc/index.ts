@@ -16,6 +16,7 @@ import { registerOpenccIpc } from "./opencc";
 import { registerCommentsIpc } from "./comments";
 import { registerStartupMetricsIpc } from "./startupMetrics";
 import { registerDailySignIpc } from "./dailySign";
+import { registerWeatherIpc } from "./weather";
 
 /** 注册所有 IPC 处理 */
 export const registerIpcHandlers = (): void => {
@@ -37,4 +38,5 @@ export const registerIpcHandlers = (): void => {
   registerStatsIpc();
   registerStartupMetricsIpc();
   registerDailySignIpc();
+  registerWeatherIpc();
 };

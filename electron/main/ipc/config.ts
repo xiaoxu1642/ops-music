@@ -74,6 +74,13 @@ const applyConfigChange = (keyPath: string, value: unknown): void => {
         setDailySignEnabled(Boolean(value));
       });
       break;
+    case "weather.enabled":
+    case "weather.city":
+      // 城市变更丢弃旧城市快照；开关变更保留旧数据，取数失败时仍可显示
+      void import("@main/services/weather").then(({ invalidate }) => {
+        invalidate({ refetch: true, dropSnapshot: keyPath === "weather.city" });
+      });
+      break;
     case "taskbarLyric.position":
     case "taskbarLyric.autoMaxWidth":
     case "taskbarLyric.autoAdjustOccupiedSpace":
@@ -107,6 +114,8 @@ const RESET_EFFECT_PATHS: ConfigPath[] = [
   "system.taskbarProgress",
   "system.taskbarThumbnailCover",
   "system.neteaseDailySign.enabled",
+  "weather.enabled",
+  "weather.city",
   "taskbarLyric.position",
   "taskbarLyric.autoMaxWidth",
   "taskbarLyric.autoAdjustOccupiedSpace",

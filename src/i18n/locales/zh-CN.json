@@ -377,6 +377,15 @@
     }
   },
   "player": {
+    "qualityTitle": "音质",
+    "qualityLevels": {
+      "hi-res": "高解析度无损 (Hi-Res) · SVIP",
+      "lossless": "无损 (SQ) · SVIP",
+      "hq": "极高 (HQ)",
+      "sq": "较高",
+      "lq": "标准"
+    },
+    "qualitySwitch": "切换音质，当前 {quality}",
     "prev": "上一首",
     "next": "下一首",
     "transitioning": "过渡",
@@ -432,6 +441,7 @@
   "songList": {
     "title": "标题",
     "album": "专辑",
+    "playedAt": "历史播放时间",
     "actions": "操作",
     "size": "大小",
     "duration": "时长",
@@ -668,7 +678,8 @@
       "database": "数据库管理",
       "backupReset": "备份与重置",
       "preset": "强迫症配置",
-      "envInfo": "环境信息"
+      "envInfo": "环境信息",
+      "weather": "天气胶囊"
     },
     "about": {
       "openLogs": "打开日志",
@@ -1336,10 +1347,6 @@
       "confirmResetDesc": "分组、命名、排序与显隐都将重置为默认！",
       "featureDisabled": "功能未开启"
     },
-    "showQualitySwitch": {
-      "label": "显示快捷音质切换",
-      "description": "在播放栏显示在线音质标签，可点击快速切换音质"
-    },
     "systemMediaControls": {
       "label": "系统媒体控制",
       "description": "在系统媒体控制中显示当前播放信息"
@@ -1359,6 +1366,31 @@
     "taskbarThumbnailCover": {
       "label": "任务栏封面预览",
       "description": "悬停任务栏时以专辑封面作为窗口预览，关闭则显示系统默认的实时窗口"
+    },
+    "weatherEnabled": {
+      "label": "显示天气胶囊",
+      "description": "关闭后不显示天气胶囊，也不会发起任何天气请求"
+    },
+    "weatherCity": {
+      "label": "手动城市",
+      "description": "留空则自动定位：会把你当前的公网 IP 发送给 uapis.cn 用于推断所在城市，不采集精确定位；使用代理或 VPN 时定位可能漂移",
+      "placeholder": "留空自动定位，如：南京"
+    },
+    "weatherApiKey": {
+      "description": "在 uapis.cn 控制台获取；配置后使用登录额度（3500 积分/月）。Key 只保存在本机并加密存储，不会随设置备份导出",
+      "button": "配置 API Key",
+      "title": "天气 API Key",
+      "placeholder": "粘贴 API Key",
+      "saved": "API Key 已保存",
+      "empty": "请输入 API Key",
+      "testOk": "连接正常",
+      "testFail": "连接失败，请检查 Key 是否正确",
+      "test": "测试连接",
+      "clear": "清除 Key",
+      "cleared": "API Key 已清除",
+      "clearFail": "清除失败，请重试",
+      "statusSaved": "已配置",
+      "statusEmpty": "未配置（使用访客额度）"
     },
     "neteaseScrobbleEnabled": {
       "label": "启用听歌打卡",
@@ -1510,7 +1542,8 @@
       "backgrounds": "背景图",
       "songs": "歌曲文件",
       "lyric": "歌词内容缓存",
-      "lyricMatch": "歌词匹配缓存"
+      "lyricMatch": "歌词匹配缓存",
+      "weather": "天气数据缓存"
     },
     "enableSongCache": {
       "label": "歌曲缓存",
@@ -1649,10 +1682,6 @@
     "album": "专辑",
     "playlist": "歌单",
     "radio": "电台",
-    "scope": {
-      "local": "本地",
-      "online": "在线"
-    },
     "my": "我的{type}",
     "subscribed": "收藏的{type}",
     "localPlaylist": "本地歌单",
@@ -1787,5 +1816,44 @@
       "discNumber": "碟号",
       "lyrics": "内嵌歌词"
     }
+  },
+  "weather": {
+    "capsuleAria": "当前天气，{city} {text} {temp}℃，点击查看详细天气",
+    "capsuleExpandedAria": "当前天气，{city}{text}天气，体感{feel}℃，点击查看详细天气",
+    "capsuleExpandedShort": "{city}体感{feel}℃",
+    "alertDetails": {
+      "back": "返回",
+      "publisher": "发布单位",
+      "publishedAt": "发布时间",
+      "guidance": "防御指南",
+      "empty": "暂无更多详情"
+    },
+    "loading": "天气加载中",
+    "stale": "数据可能已过期",
+    "staleDetail": "数据更新于 {time}（{hours} 小时前），可能不是最新",
+    "old": "数据较旧，建议刷新",
+    "errors": {
+      "disabled": "天气功能已关闭",
+      "no-location": "无法定位，请到设置中手动指定城市",
+      "invalid-city": "城市未找到，请检查设置中的城市名",
+      "invalid-key": "API Key 无效，请到设置中检查",
+      "timeout": "天气请求超时",
+      "network": "网络连接失败",
+      "quota": "天气服务额度不足",
+      "rate-limited": "天气请求过于频繁",
+      "invalid-response": "天气数据格式异常",
+      "unknown": "天气暂时不可用"
+    },
+    "source": "数据来源：uapis.cn",
+    "updatedAt": "更新于 {time}",
+    "refresh": "刷新",
+    "refreshing": "刷新中",
+    "precipNextHour": "未来 1 小时降水",
+    "precipNextHours": "未来 6 小时降水概率",
+    "now": "现在",
+    "humidity": "湿度",
+    "air": "空气质量",
+    "wind": "风",
+    "noHourly": "暂无逐小时数据"
   }
 }

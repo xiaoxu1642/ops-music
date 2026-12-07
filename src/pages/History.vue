@@ -1,11 +1,12 @@
 <script setup lang="ts">
 defineOptions({ name: "History" });
 
-import type { PlaybackContext } from "@shared/types/player";
+import type { PlaybackContext, Track } from "@shared/types/player";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import { fetchOfficialRecentSongs } from "@/apis/history/netease";
 import { toast } from "@/composables/useToast";
 import { useHistoryStore } from "@/stores/history";
+import { historyKeyOf } from "@/utils/historyMerge";
 import { useUserStore } from "@/stores/user";
 import SongList from "@/components/list/SongList.vue";
 import * as player from "@/core/player";
@@ -29,6 +30,12 @@ const playbackContext = computed<PlaybackContext>(() => ({
 }));
 
 const searchQuery = ref("");
+
+/** 曲目 → 最近播放时间（本地记录与官方最近播放均带 playedAt） */
+const playedAtMap = computed(
+  () => new Map(history.entries.map((entry) => [historyKeyOf(entry.track), entry.playedAt])),
+);
+const playedAtOf = (track: Track): number | undefined => playedAtMap.value.get(historyKeyOf(track));
 
 const handlePlayAll = (): void => {
   if (history.tracks.length === 0) return;
@@ -175,6 +182,9 @@ onActivated(autoSync);
           :search-query="searchQuery"
           :playback-context="playbackContext"
           :show-size="false"
+          :show-played-at="true"
+          :show-actions="false"
+          :played-at-of="playedAtOf"
           enable-sort
         />
       </div>

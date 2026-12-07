@@ -1,6 +1,7 @@
 import type { SettingCategory } from "@/types/settings-schema";
 import SkipKeywordsConfig from "@/components/settings/custom/SkipKeywordsConfig.vue";
 import NeteaseDailySignPanel from "@/components/settings/custom/NeteaseDailySignPanel.vue";
+import WeatherKeyConfig from "@/components/settings/custom/WeatherKeyConfig.vue";
 import IconLucideSettings from "~icons/lucide/settings";
 
 const otherCategory: SettingCategory = {
@@ -57,7 +58,7 @@ const otherCategory: SettingCategory = {
           key: "neteaseScrobbleEnabled",
           type: "switch",
           binding: { store: "settings", path: "system.system.neteaseScrobbleEnabled" },
-          defaultValue: false,
+          defaultValue: true,
           children: [
             {
               key: "neteaseScrobbleMode",
@@ -70,6 +71,31 @@ const otherCategory: SettingCategory = {
               defaultValue: "ncbl",
             },
           ],
+        },
+      ],
+    },
+    {
+      id: "weather",
+      items: [
+        {
+          key: "weatherEnabled",
+          type: "switch",
+          binding: { store: "settings", path: "system.weather.enabled" },
+          defaultValue: true,
+        },
+        {
+          key: "weatherCity",
+          type: "text",
+          binding: { store: "settings", path: "system.weather.city" },
+          defaultValue: "",
+          placeholderKey: "settings.weatherCity.placeholder",
+        },
+        {
+          key: "weatherApiKey",
+          type: "custom",
+          component: WeatherKeyConfig,
+          fullWidth: true,
+          searchable: false,
         },
       ],
     },

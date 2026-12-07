@@ -14,6 +14,7 @@ const stats = ref<CacheStat[]>([
   { id: "songs", kind: "file", path: "", size: 0 },
   { id: "lyric", kind: "db", path: "", size: 0 },
   { id: "lyricMatch", kind: "db", path: "", size: 0 },
+  { id: "weather", kind: "file", path: "", size: 0 },
 ]);
 const cacheDir = ref<string>("");
 const loading = ref(false);

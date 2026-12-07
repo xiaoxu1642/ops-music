@@ -12,6 +12,7 @@ import {
   getSongCacheDir,
 } from "@main/utils/config";
 import { syncCoverCacheDir } from "@main/services/engine";
+import { weatherCacheDir } from "@main/services/weather";
 import { getDb } from "@main/database";
 import { clearLyricCache } from "@main/database/lyricCache";
 import { clearLyricMatchCache } from "@main/database/lyricMatchCache";
@@ -21,7 +22,8 @@ import { systemLog } from "@main/utils/logger";
 import { defaultCacheDir } from "@main/utils/paths";
 
 /** 已知的缓存类别 */
-export type CacheCategory = "covers" | "artists" | "backgrounds" | "songs" | "lyric" | "lyricMatch";
+export type CacheCategory =
+  "covers" | "artists" | "backgrounds" | "songs" | "lyric" | "lyricMatch" | "weather";
 
 /** 缓存介质 */
 export type CacheKind = "file" | "db";
@@ -152,6 +154,13 @@ const categoryHandlers: Record<
     path: () => "lyric_match_cache",
     size: () => tableSize("lyric_match_cache", ["fingerprint", "platform_id", "extra"]),
     clear: clearLyricMatchCache,
+  },
+  /** 天气快照：只删磁盘，内存快照保留到下次启动 */
+  weather: {
+    kind: "file",
+    path: weatherCacheDir,
+    size: () => dirSize(weatherCacheDir()),
+    clear: () => clearDir(weatherCacheDir()),
   },
 };
 

@@ -11,7 +11,7 @@ import { useDownload } from "@/composables/useDownload";
 import { useFavorite } from "@/composables/useFavorite";
 import { usePlaylistPicker } from "@/composables/usePlaylistPicker";
 import { useFloatingPlayerBar } from "@/composables/useFloatingPlayerBar";
-import { formatTime } from "@/utils/time";
+import { formatCnDateTime, formatTime } from "@/utils/time";
 import { formatFileSize } from "@/utils/format";
 import { isLosslessQuality, getQualityLabel } from "@/utils/quality";
 import { withPicSize } from "@/utils/format/netease";
@@ -44,6 +44,12 @@ const props = withDefaults(
     showDuration?: boolean;
     /** 显示文件大小 */
     showSize?: boolean;
+    /** 显示播放时间列（历史页） */
+    showPlayedAt?: boolean;
+    /** 显示操作（收藏）列 */
+    showActions?: boolean;
+    /** 取某首歌的最近播放时间（毫秒） */
+    playedAtOf?: (track: Track) => number | undefined;
     /** 是否启用排序交互 */
     enableSort?: boolean;
     /** 列表来源 */
@@ -67,6 +73,9 @@ const props = withDefaults(
     showAlbum: true,
     showDuration: true,
     showSize: false,
+    showPlayedAt: false,
+    showActions: true,
+    playedAtOf: undefined,
     enableSort: false,
     source: "local",
     collectionType: undefined,
@@ -321,6 +330,11 @@ defineExpose({
   /** 进入批量管理模式 */
   enterBatch: batch.enter,
 });
+/** 播放时间列文案 */
+const playedAtText = (track: Track): string => {
+  const ms = props.playedAtOf?.(track);
+  return ms ? formatCnDateTime(ms) : "--";
+};
 </script>
 
 <template>
@@ -515,7 +529,12 @@ defineExpose({
                 </div>
               </div>
               <div v-if="showAlbum" class="flex-1 min-w-0">{{ t("songList.album") }}</div>
-              <div class="w-7 shrink-0 text-center">{{ t("songList.actions") }}</div>
+              <div v-if="showPlayedAt" class="w-44 shrink-0 text-center">
+                {{ t("songList.playedAt") }}
+              </div>
+              <div v-if="showActions" class="w-7 shrink-0 text-center">
+                {{ t("songList.actions") }}
+              </div>
               <div v-if="showDuration" class="w-16 shrink-0 text-center">
                 {{ t("songList.duration") }}
               </div>
@@ -676,9 +695,17 @@ defineExpose({
                   {{ item.album?.name || t("collection.unknownAlbum") }}
                 </span>
               </div>
+              <!-- 播放时间 -->
+              <div
+                v-if="showPlayedAt && !batch.active.value"
+                class="w-44 shrink-0 text-center text-sm tabular-nums"
+                :class="playingId === item.id ? 'text-primary/70' : 'text-on-surface-variant'"
+              >
+                {{ playedAtText(item) }}
+              </div>
               <!-- 红心：批量模式下隐藏，其余始终显示 -->
               <div
-                v-if="!batch.active.value"
+                v-if="!batch.active.value && showActions"
                 class="w-7 shrink-0 flex items-center justify-center"
                 @click.stop
               >
@@ -698,7 +725,7 @@ defineExpose({
                   </template>
                 </SButton>
               </div>
-              <div v-else class="w-7 shrink-0" />
+              <div v-else-if="showActions" class="w-7 shrink-0" />
               <!-- 时长 -->
               <div
                 v-if="showDuration"

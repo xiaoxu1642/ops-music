@@ -15,6 +15,7 @@ import { OpenccApi } from "@shared/types/opencc";
 import { CommentsApi } from "@shared/types/comment";
 import { DailySignApi } from "@shared/types/dailySign";
 import { RecognitionApi } from "@shared/types/recognition";
+import { WeatherApi } from "@shared/types/weather";
 
 declare global {
   interface Window {
@@ -85,6 +86,7 @@ declare global {
       stats: StatsApi;
       startup: StartupApi;
       hotkey: HotkeyApi;
+      weather: WeatherApi;
     };
   }
 }

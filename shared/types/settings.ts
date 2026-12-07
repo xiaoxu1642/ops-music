@@ -244,6 +244,14 @@ export interface NeteaseDailySignSettings {
   retryInWindow: boolean;
 }
 
+/** 天气设置 */
+export interface WeatherSettings {
+  /** 是否显示天气胶囊并发起天气请求 */
+  enabled: boolean;
+  /** 手动城市名；空串表示按 IP 自动定位 */
+  city: string;
+}
+
 /** 后端配置汇总 */
 export interface SystemConfig {
   /** 播放器配置 */
@@ -285,6 +293,8 @@ export interface SystemConfig {
     /** 网易云每日签到 */
     neteaseDailySign: NeteaseDailySignSettings;
   };
+  /** 天气胶囊 */
+  weather: WeatherSettings;
   /** 窗口几何状态（运行时自动记录，非用户主动配置） */
   windowStates: WindowStates;
   /** 快捷键配置（独立于其他配置，由 hotkey 模块独占） */

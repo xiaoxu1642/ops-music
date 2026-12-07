@@ -118,7 +118,6 @@ export const useSettingsStore = defineStore(
       sidebarKeepEmptyDivider: false,
       sidebarNameWithDivider: false,
       sidebarPlaylistOrder: { myLocal: [], myOnline: [], subscribed: [] },
-      showQualitySwitch: false,
       closeAction: "hide",
       rememberCloseChoice: true,
     });
@@ -348,6 +347,9 @@ export const useSettingsStore = defineStore(
         if (typeof lyric.detectBackgroundLyrics !== "boolean") {
           lyric.detectBackgroundLyrics = true;
         }
+        // showQualitySwitch 已随旧音质控件退役：清掉历史存档里的残留键
+        delete (appearance as AppearanceSettings & { showQualitySwitch?: boolean })
+          .showQualitySwitch;
         const legacyGlass = (appearance as AppearanceSettings & { liquidGlass?: string })
           .liquidGlass;
         if (legacyGlass === "off") appearance.frostedGlass = "off";

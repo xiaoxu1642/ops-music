@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   setTaskbarThumbnailEnabled: vi.fn(),
 }));
 vi.mock("electron", () => ({
+  app: { getPath: () => "userData" },
   dialog: {},
   ipcMain: {
     handle: (name: string, handler: (...args: unknown[]) => unknown) =>
@@ -36,7 +37,10 @@ vi.mock("@main/store", () => ({
     replaceAll: mocks.replaceAll,
   },
 }));
-vi.mock("@main/utils/logger", () => ({ systemLog: {} }));
+vi.mock("@main/utils/logger", () => ({
+  systemLog: {},
+  weatherLog: { info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() },
+}));
 vi.mock("@main/utils/config", () => ({ isWin: true }));
 vi.mock("@main/utils/broadcast", () => ({ broadcast: mocks.broadcast }));
 vi.mock("@main/services/media", () => ({ enable: mocks.enableMedia, disable: mocks.disableMedia }));

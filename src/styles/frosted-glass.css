@@ -158,7 +158,8 @@ body.frosted-glass [data-glass] {
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
 }
 
-body.frosted-glass [data-glass].nav-search-trigger {
+body.frosted-glass [data-glass].nav-search-trigger,
+body.frosted-glass [data-glass].weather-capsule {
   background: rgb(var(--s-on-surface) / 0.06);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
 }

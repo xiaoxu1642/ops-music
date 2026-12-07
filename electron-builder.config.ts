@@ -78,8 +78,18 @@ const config: Configuration = {
     icon: "public/logo.ico",
     artifactName: "${productName}-${version}-${arch}.${ext}",
     forceCodeSigning: false,
-    // 只出 zip 免安装版：解压一次后直接运行，启动免去单文件自解压开销；安装器（NSIS）链路已退役
-    target: ["zip"],
+    // zip 免安装版保留；NSIS 安装包同版发出，安装到当前用户目录、可改安装路径
+    target: ["zip", "nsis"],
+  },
+  nsis: {
+    oneClick: false,
+    perMachine: false,
+    allowElevation: true,
+    allowToChangeInstallationDirectory: true,
+    createDesktopShortcut: true,
+    createStartMenuShortcut: true,
+    shortcutName: "Ops Music",
+    deleteAppDataOnUninstall: false,
   },
   npmRebuild: false,
   electronDownload: {

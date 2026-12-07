@@ -89,7 +89,7 @@ export const defaultSystemConfig: SystemConfig = {
     taskbarThumbnailCover: true,
     onboardingCompleted: false,
     agreedAgreementVersion: 1,
-    neteaseScrobbleEnabled: false,
+    neteaseScrobbleEnabled: true,
     neteaseScrobbleMode: "ncbl",
     neteaseDailySign: {
       enabled: true,
@@ -97,6 +97,10 @@ export const defaultSystemConfig: SystemConfig = {
       catchUpOnLaunch: true,
       retryInWindow: true,
     },
+  },
+  weather: {
+    enabled: true,
+    city: "",
   },
   windowStates: {
     main: {
