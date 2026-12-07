@@ -1,10 +1,10 @@
 {
   "repo_mode": "git",
-  "worktree_fingerprint": "40a4d52715366b2a9879ba64cc7b986946391e0f5aea9f07a1f008f38e3ae2c7",
+  "worktree_fingerprint": "327dcbee3f2cd453fb242c9f0c4c612c2e18baf7d95856ed405e6f8b2a0aab93",
   "verification": {
     "command": "baseline sha256-v1 recompute: git HEAD + worktree fingerprint + lock hashes + toolchain versions",
-    "result": "settings hydrate-before-mount verified",
-    "notes": "启动挂载前 syncSystem，首帧即用本地已存配置（默认仅补缺失、不覆盖用户值，deepMerge stored 优先）。CDP：启动即开设置，听歌打卡=true（存储值，非默认 false）、天气=true；改开关后 config:set 生效并落盘 settings.json。typecheck/test(42/267)/ESLint 0 error/Prettier 全过。",
+    "result": "1.4.6 发版收口：天气胶囊 + 审查清理",
+    "notes": "typecheck 通过；test 42 文件/269 用例全过；ESLint 0 error；Prettier 全过；zip 与 NSIS 安装包均构建并校验（exe ProductVersion 1.4.6、zip unzip -t 无错误、静默安装 asar 哈希一致、静默卸载清理干净）；runtime 已替换 1.4.6.0 并冒烟（fullUiReady 671ms、0 ERROR）。",
     "exit_code": 0
   },
   "generated_by": "scripts/verify-baseline.sh compatible sha256-v1 recompute",
@@ -23,7 +23,7 @@
     }
   },
   "algorithm": "sha256-v1",
-  "git_head": "9493e73113f93bd58c7c2c810fd4723fa1aae851",
+  "git_head": "c83a93aa0d6c9b660ef0fc33cb60c5150d999325",
   "repo": "C:\\KaiFa\\OpsMusic",
   "dependency_lock_hashes": {
     "Cargo.lock": "1fe6ba148fc5a6b5ed53bd490462ab97c87171baaeed516ad94c22e4da93b811",
